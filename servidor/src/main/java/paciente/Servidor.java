@@ -36,6 +36,14 @@ import cita.PoliticaCitaRepositorioMemoria;
 import cita.PoliticaCitaService;
 import cita.PoliticaCitaServiceImpl;
 import cita.PoliticasCitaServidorHttp;
+
+// CU07: incidencias comunicadas por pacientes.
+import incidencia.IncidenciasPacienteRepositorio;
+import incidencia.IncidenciasPacienteRepositorioMemoria;
+import incidencia.IncidenciasPacienteService;
+import incidencia.IncidenciasPacienteServiceImpl;
+import incidencia.IncidenciasPacienteServidorHttp;
+
 import solicitud.SolicitudesRepositorioMemoria;
 import solicitud.SolicitudesService;
 import solicitud.SolicitudesServiceImpl;
@@ -74,6 +82,10 @@ public class Servidor {
 
         IdentidadPacienteMemoria identidadPaciente =
                 new IdentidadPacienteMemoria();
+
+        // CU07: repositorio de incidencias del paciente.
+        IncidenciasPacienteRepositorio incidenciasPaciente =
+                new IncidenciasPacienteRepositorioMemoria();
 
         // CU36: repositorio de politicas de citacion.
         PoliticaCitaRepositorioMemoria politicaCita =
@@ -183,6 +195,14 @@ public class Servidor {
                         identidadPaciente
                 );
 
+        // CU07: servicio de incidencias del paciente.
+        IncidenciasPacienteService servicioIncidencias =
+                new IncidenciasPacienteServiceImpl(
+                        incidenciasPaciente,
+                        identidadPaciente,
+                        servicioCitas
+                );
+
         // CU29: servicio de gestión de huecos.
         HuecosAgendaService servicioHuecos =
                 new HuecosAgendaServiceImpl(
@@ -244,6 +264,12 @@ public class Servidor {
                 servicioCitas
         );
 
+        // CU07: ruta HTTP para comunicar incidencias.
+        IncidenciasPacienteServidorHttp.registrar(
+                http,
+                servicioIncidencias
+        );
+
         // CU36: registrar la configuracion de politicas de citacion.
         PoliticasCitaServidorHttp.registrar(
                 http,
@@ -266,5 +292,8 @@ public class Servidor {
         System.out.println("/citas/{id}");
         System.out.println("/citas/{id}/confirmar");
         System.out.println("/politicas-citacion");
+
+        // CU07: comunicar incidencias del paciente.
+        System.out.println("/incidencias-pacientes");
     }
 }
