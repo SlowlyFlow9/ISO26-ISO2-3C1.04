@@ -402,6 +402,7 @@ public class Servidor {
         System.out.println("/politicas-citacion");
         System.out.println("/imagenes?solicitudId={id}");
         System.out.println("/imagenes/{id}");
+        System.out.println("POST /imagenes");
 
         // CU07: comunicar incidencias del paciente.
         System.out.println("/incidencias-pacientes");
