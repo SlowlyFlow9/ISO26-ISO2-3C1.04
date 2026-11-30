@@ -28,4 +28,32 @@ public interface CitasService {
             PacienteNoVinculadoException,
             CitaNoEncontradaException,
             CitaNoConfirmableException;
+
+   //CU04: cancelar una cita propia programada o confirmada
+   Cita cancelarMiCita(
+            Usuario solicitante,
+            long citaId)
+            throws SinPermisoException,
+            PacienteNoVinculadoException,
+            CitaNoEncontradaException,
+            CitaNoModificableException,
+            CancelacionFueraDePlazoException;
+
+   //CU03: huecos libres que el paciente puede elegir
+   List<HuecoLibre> listarHuecosLibres(
+            Usuario solicitante)
+            throws SinPermisoException,
+            PacienteNoVinculadoException;
+
+   //CU03: cambiar una cita propia a otro hueco libre
+   Cita cambiarMiCita(
+            Usuario solicitante,
+            long citaId,
+            long nuevoHuecoId)
+            throws SinPermisoException,
+            PacienteNoVinculadoException,
+            CitaNoEncontradaException,
+            CitaNoModificableException,
+            HuecoNoDisponibleException,
+            CambioFueraDePoliticaException;
 }
