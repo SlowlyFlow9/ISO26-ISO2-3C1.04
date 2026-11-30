@@ -280,7 +280,7 @@ Decisión: (1) El personal administrativo puede cambiar la prioridad (urgente, p
 Alternativas: cambiar la prioridad sin regla ni motivo; permitir solo subir la prioridad; guardar únicamente la última modificación en la propia solicitud.
 Motivo: la regla de CU37 y el motivo justifican cada cambio frente al criterio clínico del médico, y el historial permite saber quién alteró el orden de la lista de espera y por qué.
 Consecuencias: `SolicitudPrueba` gana un método `conPrioridad`, como ya tiene `conId` y `conEstado`. Se crean la entidad `CambioPrioridad`, su repositorio en memoria (D-024) y el servicio `PrioridadesService`. CU28 depende del repositorio de reglas de CU37.
-Pendiente de acordar: la aprobación formal del equipo, si el personal administrativo puede bajar una prioridad fijada por el médico o solo subirla, y la relación definitiva con las reglas de CU37 (con Carlos).
+Pendiente de acordar: la aprobación formal del equipo.
 
 ## D-039 · Rutas HTTP de la gestión de prioridades (CU28)
 Fecha: 28/11/2026 · It. 6 · Acta: 19/11 · Issue: CU28 (servidor y cliente) · Relacionada con D-022, D-037 y D-038
@@ -309,36 +309,31 @@ Motivo: conservar el historial y evitar que el cliente altere los datos de audit
 Consecuencias: se exponen `POST /citas/{id}/incidencias` y `GET /citas/{id}/incidencias`; los registros se almacenan en memoria, de acuerdo con D-024.
 Pendiente de acordar: la aprobación formal del equipo y la longitud máxima de la descripción.
 
+## D-042 · Gestión de reglas de prioridad (CU37)
+Fecha: 28/11/2026 · It. 6 · Acta: pendiente · Issue: #192, #193, #194 · Relacionada con D-013, D-016, D-017, D-023, D-038 y D-039
+Contexto: CU37 permite al Administrador gestionar las reglas de prioridad. CU28 utiliza las reglas activas para justificar los cambios de prioridad realizados por el personal administrativo.
+Decisión: (1) Cada regla tiene identificador, nombre, descripción, orden, estado activo y datos de la última modificación. (2) Solo el rol Administrador puede consultar, crear, modificar y desactivar reglas. (3) El nombre es obligatorio; el orden debe ser positivo; el nombre y el orden son únicos. (4) Las reglas nuevas se crean activas y la desactivación es lógica. (5) Las reglas se almacenan en memoria. (6) CU28 consulta las reglas activas de CU37 y registra la regla seleccionada al cambiar una prioridad. Las reglas no modifican prioridades automáticamente; CU28 permite subirlas o bajarlas según D-038. (propuesta)
+Alternativas: aplicar automáticamente estas reglas para cambiar prioridades; eliminar físicamente las reglas.
+Motivo: mantener un catálogo administrable y permitir que CU28 registre qué regla justificó cada cambio, sin automatizar decisiones de prioridad.
+Consecuencias: CU37 expone `GET` y `POST /reglas-prioridad`, y `GET`, `PUT` y `DELETE /reglas-prioridad/{id}`. El `DELETE` desactiva la regla sin eliminarla. CU28 consulta las reglas activas mediante `GET /prioridades/reglas` (D-039).
+Pendiente de acordar: la aprobación formal del equipo.
+
 ## D-043 · Modelo y almacenamiento de imágenes de pruebas (CU17 y CU18)
-
 Fecha: 28/11/2026 · It.: pendiente de confirmar · Acta: pendiente · Issue: #181, #182, #183, #184, #185, #186
-
 Contexto: RF17 permite al médico consultar imágenes de pruebas y RF18 permite crearlas. Ambos casos de uso necesitan compartir un modelo de datos y un mecanismo de almacenamiento que permita recuperar las imágenes previamente registradas.
-
 Decisión: (1) CU17 y CU18 comparten la entidad `ImagenPrueba`, formada por identificador, identificador de solicitud, nombre, tipo de contenido, contenido en Base64, identificador del médico que registra la imagen y fecha de creación. (2) Se utiliza `ResumenImagenPrueba` para devolver los listados sin incluir el contenido de las imágenes. (3) Las imágenes se almacenan mediante la interfaz `ImagenesRepositorio`, con una implementación en memoria denominada `ImagenesRepositorioMemoria`, siguiendo D-024. (4) Cada imagen debe estar asociada a una solicitud de prueba existente. Una solicitud puede contener varias imágenes. (5) El identificador y la fecha de creación son asignados por el servidor. El médico que registra la imagen se obtiene del usuario solicitante mediante `X-Medico-Id`. (propuesta)
-
 Alternativas: almacenar los archivos directamente en el sistema de ficheros; utilizar una base de datos; almacenar las imágenes en un repositorio externo; devolver el contenido completo de todas las imágenes en cada consulta.
-
 Motivo: reutilizar el modelo y el repositorio evita duplicar funcionalidades entre CU17 y CU18. La interfaz de repositorio permite sustituir el almacenamiento en memoria sin modificar la lógica de negocio. Separar el resumen del contenido completo reduce la cantidad de información transmitida durante las consultas.
-
 Consecuencias: las imágenes se pierden al reiniciar el servidor. El cliente y el servidor mantienen sus respectivos modelos compatibles mediante HTTP/JSON, siguiendo D-022. Las imágenes creadas mediante CU18 quedan disponibles para su consulta mediante CU17.
-
 Pendiente de acordar: la ratificación formal del equipo, la persistencia definitiva de las imágenes y su futura integración con los sistemas externos de información clínica.
 
 ## D-044 · Validación, permisos y comunicación de imágenes de pruebas (CU17 y CU18)
-
 Fecha: 28/11/2026 · It.: pendiente de confirmar · Acta: pendiente · Issue: #181, #182, #183, #184, #185, #186
-
 Contexto: CU17 y CU18 necesitan establecer las operaciones HTTP, los permisos de acceso y las condiciones que debe cumplir una imagen antes de registrarse.
-
 Decisión: (1) Solo el rol Médico puede consultar y registrar imágenes, siguiendo D-016 y D-023. Para registrar imágenes se exige además un identificador de médico positivo, reutilizando el mecanismo de identificación de D-035. (2) Se admiten archivos PNG y JPEG con un tamaño máximo de 5 MiB y 16 millones de píxeles. (3) Se comprueba el contenido real de la imagen, su formato, sus dimensiones y la validez de su nombre. (4) El cliente realiza comprobaciones previas y el servidor aplica la validación definitiva, siguiendo D-013. (5) Se establecen las rutas `GET /imagenes?solicitudId={id}`, `GET /imagenes/{id}` y `POST /imagenes`. Las consultas correctas devuelven HTTP 200 y la creación devuelve HTTP 201. (6) Las pantallas se implementan mediante Swing, siguiendo D-020, y utilizan SwingWorker para evitar bloquear la interfaz durante la lectura de archivos y la comunicación HTTP. (7) El registro no modifica el estado de la solicitud. (propuesta)
-
 Alternativas: admitir cualquier formato de archivo; validar únicamente la extensión; transmitir las imágenes mediante multipart/form-data; utilizar una ruta independiente para cada caso de uso; integrar directamente formatos clínicos como DICOM.
-
 Motivo: limitar los formatos y las dimensiones reduce la posibilidad de registrar archivos incorrectos o excesivamente grandes. La comprobación del contenido real evita aceptar archivos que únicamente tienen una extensión de imagen. Reutilizar HTTP/JSON mantiene la coherencia con las decisiones arquitectónicas existentes.
-
 Consecuencias: el servidor gestiona los errores mediante códigos HTTP 400, 403, 404, 405, 413 y 415. La creación permite seleccionar, previsualizar y registrar imágenes, mientras que la consulta permite obtener el listado y visualizar una imagen individual. El control de acceso es provisional y se basa en los datos declarados por el cliente, sin autenticación real ni comprobación de propiedad de la solicitud.
-
 Pendiente de acordar: la aprobación de los formatos y límites propuestos, la necesidad de admitir DICOM, los estados de solicitud en los que se pueden registrar imágenes y las reglas definitivas de autorización y acceso a información clínica.
 
 ## D-045 · Cancelación de citas por el paciente (CU04)
@@ -357,4 +352,13 @@ Decisión: (1) El cambio es directo: el paciente elige un hueco libre y la cita 
 Alternativas: que el paciente registre una petición de cambio y administración la resuelva con CU25; que la cita conserve el estado `CONFIRMADA` tras el cambio; no aplicar la política de citación al paciente; reutilizar el listado administrativo de huecos de CU29.
 Motivo: el cambio directo evita una entidad y una pantalla de resolución que ningún caso de uso tiene asignadas, y reutilizar la reprogramación de CU25 mantiene una sola regla para mover una cita. Volver a `PROGRAMADA` mantiene la regla de CU25: una cita en otra fecha necesita nueva confirmación. Un listado propio para el paciente evita abrirle el de CU29.
 Consecuencias: con los valores iniciales de D-034, el paciente no puede cambiar una cita con menos de 24 horas de antelación ni elegir huecos a más de 90 días, hasta que el Administrador del Sistema cambie la política. `CitasServiceImpl` usa el servicio de administración de citas y el repositorio de políticas que CU04 ya le inyecta. El cliente de CU03 consume las dos rutas nuevas.
+
+## D-047 · Consulta de notificaciones del paciente (CU05)
+Fecha: 28/11/2026 · It. 10 · Acta: pendiente · Issue: #195, #196, #197 · Relacionada con D-013, D-016, D-022 y D-023
+Contexto: CU05 permite al paciente consultar sus notificaciones; el origen, los campos y las operaciones de consulta estaban pendientes de definir.
+Decisión: La notificación contiene id, pacienteId, título, mensaje, fechaHora y estado leída/no leída. CU05 ofrece únicamente el listado mediante `GET /notificaciones`: no incluye detalle ni permite crear, modificar, eliminar o marcar notificaciones como leídas. El servidor obtiene el paciente desde la identidad vinculada al usuario y no acepta un pacienteId indicado por el cliente. Se usa almacenamiento en memoria, sin generación automática desde otros casos de uso; el arranque normal no carga notificaciones y el modo `--demo` añade una notificación de ejemplo. (propuesta)
+Alternativas: generar notificaciones desde otros casos de uso, persistirlas en una base de datos, añadir consulta de detalle o marcar una notificación como leída.
+Motivo: se limita CU05 a la consulta autorizada y se evita inventar productores o reglas que aún no se han acordado.
+Consecuencias: el paciente solo recibe sus propias notificaciones. El cliente muestra título, mensaje, fecha y estado de lectura en una tabla Swing, con actualización manual, carga asíncrona y estados de carga, lista vacía y error. Otros casos de uso podrán poblar el repositorio cuando se acuerde su integración.
+Pendiente de acordar: ratificación formal del equipo y origen definitivo de las notificaciones.
 Pendiente de acordar: la aprobación formal del equipo, especialmente de Adrián (CU01), Aitana (CU02, CU29) y Carlos (CU36), y si el plazo y la ventana deben valer también para el personal administrativo.
