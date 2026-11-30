@@ -29,7 +29,7 @@ class HistorialPruebasServiceImplTest {
         identidad.vincular("paciente1", 10L);
 
         CitasService citasService =
-                new CitasServiceImpl(repositorio, identidad);
+                ServiciosCitasPrueba.citas(repositorio, identidad);
 
         servicio = new HistorialPruebasServiceImpl(
                 citasService);

@@ -20,7 +20,7 @@ import paciente.SinPermisoException;
 import paciente.Usuario;
 
 /**
- * CU01 y CU02 - Comunicacion HTTP de citas del paciente.
+ * CU01, CU02 y CU04 - Comunicacion HTTP de citas del paciente.
  *
  * GET  /citas
  * GET  /citas/{id}
@@ -28,6 +28,7 @@ import paciente.Usuario;
  * POST /citas/{id}/realizar
  * GET  /citas/{id}/incidencias
  * POST /citas/{id}/incidencias
+ * POST /citas/{id}/cancelar
  */
 
 public final class CitasServidorHttp {
@@ -114,6 +115,16 @@ public final class CitasServidorHttp {
                         error("DATOS_INVALIDOS",
                                 "El cuerpo de la petición no es JSON válido"));
 
+            } catch (CitaNoModificableException e) {
+
+                responder(exchange, 409,
+                        error("NO_CANCELABLE", e.getMessage()));
+
+            } catch (CancelacionFueraDePlazoException e) {
+
+                responder(exchange, 409,
+                        error("FUERA_DE_PLAZO", e.getMessage()));
+
             } catch (IllegalArgumentException e) {
 
                 responder(exchange, 400,
@@ -139,7 +150,9 @@ public final class CitasServidorHttp {
             CitaNoConfirmableException,
             CitaNoRealizableException,
             SolicitudNoEncontradaException,
-            CitaNoIncidenciableException {
+            CitaNoIncidenciableException,
+            CitaNoModificableException,
+            CancelacionFueraDePlazoException {
 
         String ruta =
                 exchange.getRequestURI().getPath();
@@ -257,6 +270,23 @@ public final class CitasServidorHttp {
 
                 responder(exchange, 200,
                         GSON.toJson(confirmada));
+                return;
+            }
+
+            //CU04: Cancelar una cita propia.
+            if (partes.length == 4
+                    && partes[3].equals("cancelar")) {
+
+                if (!metodo.equals("POST")) {
+                    responder(exchange, 405,
+                            error("METODO_NO_PERMITIDO", null));
+                    return;
+                }
+
+                responder(exchange, 200,
+                        GSON.toJson(
+                                servicio.cancelarMiCita(
+                                        usuario, citaId)));
                 return;
             }
         }

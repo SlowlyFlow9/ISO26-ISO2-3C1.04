@@ -31,6 +31,7 @@ import solicitud.PrioridadesService;
 import solicitud.PrioridadesServiceImpl;
 import solicitud.PrioridadesServidorHttp;
 import cita.Cita;
+import cita.CitasAdministracionServiceImpl;
 import cita.CitasRepositorioMemoria;
 import cita.CitasService;
 import cita.CitasServiceImpl;
@@ -247,11 +248,23 @@ public class Servidor {
                         new CambiosPrioridadRepositorioMemoria()
                 );
 
-        // CU01 y CU02: consulta y confirmación de citas.
+        // CU04: la cancelación del paciente reutiliza la lógica de CU25.
+        CitasAdministracionServiceImpl administracionCitas =
+                new CitasAdministracionServiceImpl(
+                        citas,
+                        solicitudes,
+                        pacientes,
+                        agendas,
+                        huecos
+                );
+
+        // CU01, CU02 y CU04: consulta, confirmación y cancelación de citas.
         CitasService servicioCitas =
                 new CitasServiceImpl(
                         citas,
-                        identidadPaciente
+                        identidadPaciente,
+                        administracionCitas,
+                        politicaCita
                 );
 
         CitasRealizacionService servicioCitasMedico =
@@ -399,6 +412,7 @@ public class Servidor {
         System.out.println("/citas/{id}/realizar");
         System.out.println("/citas/{id}/incidencias");
         System.out.println("/notificaciones");
+        System.out.println("/citas/{id}/cancelar");
         System.out.println("/politicas-citacion");
         System.out.println("/imagenes?solicitudId={id}");
         System.out.println("/imagenes/{id}");

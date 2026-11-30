@@ -11,7 +11,7 @@ import cita.Cita;
 import cita.CitaNoEncontradaException;
 import cita.CitasRepositorioMemoria;
 import cita.CitasService;
-import cita.CitasServiceImpl;
+import cita.ServiciosCitasPrueba;
 import cita.EstadoCita;
 import cita.IdentidadPacienteMemoria;
 import cita.PacienteNoVinculadoException;
@@ -39,7 +39,7 @@ class IncidenciasPacienteServiceImplTest {
         identidad.vincular("paciente1", 10L);
 
         CitasService servicioCitas =
-                new CitasServiceImpl(citas, identidad);
+                ServiciosCitasPrueba.citas(citas, identidad);
 
         servicio = new IncidenciasPacienteServiceImpl(
                 repositorio, identidad, servicioCitas);
@@ -214,12 +214,12 @@ class IncidenciasPacienteServiceImplTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new IncidenciasPacienteServiceImpl(
                         null, identidad,
-                        new CitasServiceImpl(citas, identidad)));
+                        ServiciosCitasPrueba.citas(citas, identidad)));
 
         assertThrows(IllegalArgumentException.class,
                 () -> new IncidenciasPacienteServiceImpl(
                         repositorio, null,
-                        new CitasServiceImpl(citas, identidad)));
+                        ServiciosCitasPrueba.citas(citas, identidad)));
 
         assertThrows(IllegalArgumentException.class,
                 () -> new IncidenciasPacienteServiceImpl(

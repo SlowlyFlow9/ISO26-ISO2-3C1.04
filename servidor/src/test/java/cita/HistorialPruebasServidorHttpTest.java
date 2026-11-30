@@ -33,7 +33,7 @@ class HistorialPruebasServidorHttpTest {
         identidad.vincular("paciente1", 10L);
 
         CitasService citas =
-                new CitasServiceImpl(repositorio, identidad);
+                ServiciosCitasPrueba.citas(repositorio, identidad);
 
         HistorialPruebasService historial =
                 new HistorialPruebasServiceImpl(citas);

@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import cita.Cita;
 import cita.CitasRepositorioMemoria;
-import cita.CitasServiceImpl;
+import cita.ServiciosCitasPrueba;
 import cita.EstadoCita;
 import cita.IdentidadPacienteMemoria;
 
@@ -46,7 +46,7 @@ class IncidenciasPacienteServidorHttpTest {
                 new IncidenciasPacienteServiceImpl(
                         repositorio,
                         identidad,
-                        new CitasServiceImpl(citas, identidad));
+                        ServiciosCitasPrueba.citas(citas, identidad));
 
         servidor = HttpServer.create(
                 new InetSocketAddress("127.0.0.1", 0), 0);
