@@ -362,3 +362,12 @@ Motivo: se limita CU05 a la consulta autorizada y se evita inventar productores 
 Consecuencias: el paciente solo recibe sus propias notificaciones. El cliente muestra título, mensaje, fecha y estado de lectura en una tabla Swing, con actualización manual, carga asíncrona y estados de carga, lista vacía y error. Otros casos de uso podrán poblar el repositorio cuando se acuerde su integración.
 Pendiente de acordar: ratificación formal del equipo y origen definitivo de las notificaciones.
 Pendiente de acordar: la aprobación formal del equipo, especialmente de Adrián (CU01), Aitana (CU02, CU29) y Carlos (CU36), y si el plazo y la ventana deben valer también para el personal administrativo.
+
+## D-048 · Retirada de CU15 a CU21 y recuperación posterior de CU15 a CU20
+Fecha: 30/11/2026 · It.: pendiente de confirmar · Acta: pendiente · Issue: #58, #59, #60 (CU16) · PR: #84 · Relacionada con CU15 a CU21, D-018 y D-043
+Contexto: el 06 y el 07/11/2026 se integró en `develop` código de CU15 a CU21 (informes, imágenes y marcado de pruebas; por ejemplo los commits `64053ea` de CU15, `c03ed34` de CU16, `734568b` de CU17 y `240659f` de CU19, de JuanMoraga9) cuando esos casos de uso no formaban parte del alcance vigente, que era CU22, CU23, CU24, CU33, CU34 y CU11.
+Decisión: (1) El 09/11/2026 se retiró ese código de `develop` con la PR #84: 23 ficheros de los paquetes `informe`, `imagen` y `prueba` del servidor y del cliente, por quedar fuera del alcance de ese momento. (2) Cada caso de uso se implementa desde cero cuando se asigna en un acta, con su issue padre, sus issues de servidor y de cliente y sus PR. (3) El Acta 9 (26/11/2026) volvió a asignar CU15 a CU20, y desde entonces se han implementado CU17 y CU18 (PR #187 a #190), CU19 (#177 y #178) y CU20 (#179 y #180); no reutilizan el código retirado. CU15 y CU16 siguen asignados y sin implementar, y CU21 sigue sin asignar. (propuesta)
+Alternativas: conservar el código sin usarlo en `develop`; moverlo a una rama aparte; integrarlo directamente cuando los casos de uso volvieran al alcance.
+Motivo: mantener `develop` limitado al alcance vigente, como indica la PR #84, y partir de issues y criterios de aceptación acordados en acta.
+Consecuencias: el código retirado solo se conserva en el historial de Git, en los commits citados. El plan de la wiki sigue contando CU15 a CU21 como parte del proyecto (RF15 a RF21).
+Pendiente de acordar: por qué se adelantó el código en noviembre y por qué los casos de uso volvieron al alcance (el equipo debe confirmar el motivo), y la ratificación en acta.

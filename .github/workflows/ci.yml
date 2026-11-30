@@ -1,0 +1,41 @@
+name: CI
+
+# Compila y ejecuta todas las pruebas de los dos módulos en cada PR hacia develop o main
+# y en cada merge. Falla si algún test falla o si la cobertura de líneas baja del 75 %.
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Algunos tests de Swing abren ventanas reales; xvfb da una pantalla virtual.
+      - name: Compilar y probar
+        run: xvfb-run -a mvn -B clean verify
+
+      - name: Guardar informes de pruebas y cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes
+          path: |
+            servidor/target/surefire-reports
+            cliente/target/surefire-reports
+            servidor/target/site/jacoco
+            cliente/target/site/jacoco
+          if-no-files-found: ignore
