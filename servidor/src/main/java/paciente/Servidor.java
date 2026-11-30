@@ -42,6 +42,13 @@ import cita.PoliticaCitaService;
 import cita.PoliticaCitaServiceImpl;
 import cita.PoliticasCitaServidorHttp;
 
+// CU07: incidencias comunicadas por pacientes.
+import incidencia.IncidenciasPacienteRepositorio;
+import incidencia.IncidenciasPacienteRepositorioMemoria;
+import incidencia.IncidenciasPacienteService;
+import incidencia.IncidenciasPacienteServiceImpl;
+import incidencia.IncidenciasPacienteServidorHttp;
+
 // CU06: historial de pruebas realizadas.
 import cita.HistorialPruebasService;
 import cita.HistorialPruebasServiceImpl;
@@ -91,6 +98,9 @@ public class Servidor {
         IdentidadPacienteMemoria identidadPaciente =
                 new IdentidadPacienteMemoria();
 
+        // CU07: repositorio de incidencias del paciente.
+        IncidenciasPacienteRepositorio incidenciasPaciente =
+                new IncidenciasPacienteRepositorioMemoria();
         NotificacionesRepositorioMemoria notificaciones =
                 new NotificacionesRepositorioMemoria();
 
@@ -220,6 +230,13 @@ public class Servidor {
                         identidadPaciente
                 );
 
+        // CU07: servicio de incidencias del paciente.
+        IncidenciasPacienteService servicioIncidenciasPaciente =
+                new IncidenciasPacienteServiceImpl(
+                        incidenciasPaciente,
+                        identidadPaciente,
+                        servicioCitas
+                );
         // CU06: historial de pruebas realizadas.
         // Reutiliza el servicio de citas existente.
         HistorialPruebasService servicioHistorial =
@@ -300,6 +317,11 @@ public class Servidor {
                 servicioCitas
         );
 
+        // CU07: ruta HTTP para comunicar incidencias.
+        IncidenciasPacienteServidorHttp.registrar(
+                http,
+                servicioIncidenciasPaciente
+        );
         // CU06: ruta HTTP del historial de pruebas
         HistorialPruebasServidorHttp.registrar(
                 http,
@@ -337,6 +359,8 @@ public class Servidor {
         System.out.println("/notificaciones");
         System.out.println("/politicas-citacion");
 
+        // CU07: comunicar incidencias del paciente.
+        System.out.println("/incidencias-pacientes");
         //CU06: consultar historial de pruebas realizadas
         System.out.println("/historial-pruebas");
     }
