@@ -5,6 +5,7 @@ import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.function.Consumer;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -22,20 +23,14 @@ public class PantallaAgendasMedicas extends JPanel {
     private final AgendasService servicio;
     private final Usuario usuario;
 
-    private final JTextField medicoId =
-            new JTextField();
+    private final Consumer<String> mostrarMensaje;
+    private final Consumer<String> mostrarError;
 
-    private final JTextField fecha =
-            new JTextField();
-
-    private final JTextField horaInicio =
-            new JTextField();
-
-    private final JTextField horaFin =
-            new JTextField();
-
-    private final JTextField observaciones =
-            new JTextField();
+    private final JTextField medicoId = new JTextField();
+    private final JTextField fecha = new JTextField();
+    private final JTextField horaInicio = new JTextField();
+    private final JTextField horaFin = new JTextField();
+    private final JTextField observaciones = new JTextField();
 
     private final DefaultTableModel modelo =
             new DefaultTableModel(
@@ -49,15 +44,36 @@ public class PantallaAgendasMedicas extends JPanel {
                     },
                     0);
 
-    private final JTable tabla =
-            new JTable(modelo);
+    private final JTable tabla = new JTable(modelo);
 
     public PantallaAgendasMedicas(
             AgendasService servicio,
             Usuario usuario) {
 
+        this(servicio, usuario, null, null);
+    }
+
+    PantallaAgendasMedicas(
+            AgendasService servicio,
+            Usuario usuario,
+            Consumer<String> mostrarMensaje,
+            Consumer<String> mostrarError) {
+
         this.servicio = servicio;
         this.usuario = usuario;
+
+        this.mostrarMensaje = mostrarMensaje != null
+                ? mostrarMensaje
+                : texto -> JOptionPane.showMessageDialog(
+                        this, texto);
+
+        this.mostrarError = mostrarError != null
+                ? mostrarError
+                : texto -> JOptionPane.showMessageDialog(
+                        this,
+                        texto,
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
 
         construir();
     }
@@ -66,63 +82,55 @@ public class PantallaAgendasMedicas extends JPanel {
 
         setLayout(new BorderLayout());
 
+        medicoId.setName("medicoId");
+        fecha.setName("fecha");
+        horaInicio.setName("horaInicio");
+        horaFin.setName("horaFin");
+        observaciones.setName("observaciones");
+        tabla.setName("tabla");
+
         JPanel formulario =
                 new JPanel(new GridLayout(5, 2));
 
-        formulario.add(
-                new JLabel("ID médico"));
+        formulario.add(new JLabel("ID médico"));
         formulario.add(medicoId);
 
-        formulario.add(
-                new JLabel("Fecha (AAAA-MM-DD)"));
+        formulario.add(new JLabel("Fecha (AAAA-MM-DD)"));
         formulario.add(fecha);
 
-        formulario.add(
-                new JLabel("Hora inicio (HH:mm)"));
+        formulario.add(new JLabel("Hora inicio (HH:mm)"));
         formulario.add(horaInicio);
 
-        formulario.add(
-                new JLabel("Hora fin (HH:mm)"));
+        formulario.add(new JLabel("Hora fin (HH:mm)"));
         formulario.add(horaFin);
 
-        formulario.add(
-                new JLabel("Observaciones"));
+        formulario.add(new JLabel("Observaciones"));
         formulario.add(observaciones);
 
         JPanel botones = new JPanel();
 
-        JButton crear =
-                new JButton("Crear");
+        JButton crear = new JButton("Crear");
+        JButton modificar = new JButton("Modificar");
+        JButton eliminar = new JButton("Eliminar");
+        JButton consultar = new JButton("Actualizar");
 
-        JButton modificar =
-                new JButton("Modificar");
-
-        JButton eliminar =
-                new JButton("Eliminar");
-
-        JButton consultar =
-                new JButton("Actualizar");
+        crear.setName("crear");
+        modificar.setName("modificar");
+        eliminar.setName("eliminar");
+        consultar.setName("actualizar");
 
         botones.add(crear);
         botones.add(modificar);
         botones.add(eliminar);
         botones.add(consultar);
 
-        crear.addActionListener(
-                e -> crear());
-
-        modificar.addActionListener(
-                e -> modificar());
-
-        eliminar.addActionListener(
-                e -> eliminar());
-
-        consultar.addActionListener(
-                e -> actualizar());
+        crear.addActionListener(e -> crear());
+        modificar.addActionListener(e -> modificar());
+        eliminar.addActionListener(e -> eliminar());
+        consultar.addActionListener(e -> actualizar());
 
         add(formulario, BorderLayout.NORTH);
-        add(new JScrollPane(tabla),
-                BorderLayout.CENTER);
+        add(new JScrollPane(tabla), BorderLayout.CENTER);
         add(botones, BorderLayout.SOUTH);
 
         actualizar();
@@ -130,8 +138,7 @@ public class PantallaAgendasMedicas extends JPanel {
 
     private AgendaMedica leerFormulario() {
 
-        AgendaMedica agenda =
-                new AgendaMedica();
+        AgendaMedica agenda = new AgendaMedica();
 
         agenda.setMedicoId(
                 Long.parseLong(
@@ -158,6 +165,7 @@ public class PantallaAgendasMedicas extends JPanel {
     private void crear() {
 
         try {
+
             servicio.crear(
                     usuario,
                     leerFormulario());
@@ -167,6 +175,7 @@ public class PantallaAgendasMedicas extends JPanel {
             mensaje("Agenda creada correctamente");
 
         } catch (Exception e) {
+
             error(e.getMessage());
         }
     }
@@ -176,11 +185,13 @@ public class PantallaAgendasMedicas extends JPanel {
         Long id = idSeleccionado();
 
         if (id == null) {
+
             error("Seleccione una agenda");
             return;
         }
 
         try {
+
             servicio.modificar(
                     usuario,
                     id,
@@ -191,6 +202,7 @@ public class PantallaAgendasMedicas extends JPanel {
             mensaje("Agenda modificada correctamente");
 
         } catch (Exception e) {
+
             error(e.getMessage());
         }
     }
@@ -200,20 +212,21 @@ public class PantallaAgendasMedicas extends JPanel {
         Long id = idSeleccionado();
 
         if (id == null) {
+
             error("Seleccione una agenda");
             return;
         }
 
         try {
-            servicio.eliminar(
-                    usuario,
-                    id);
+
+            servicio.eliminar(usuario, id);
 
             actualizar();
 
             mensaje("Agenda eliminada correctamente");
 
         } catch (Exception e) {
+
             error(e.getMessage());
         }
     }
@@ -223,6 +236,7 @@ public class PantallaAgendasMedicas extends JPanel {
         int fila = tabla.getSelectedRow();
 
         if (fila < 0) {
+
             return null;
         }
 
@@ -234,6 +248,7 @@ public class PantallaAgendasMedicas extends JPanel {
     private void actualizar() {
 
         try {
+
             List<AgendaMedica> agendas =
                     servicio.listar(
                             usuario,
@@ -257,23 +272,18 @@ public class PantallaAgendasMedicas extends JPanel {
             }
 
         } catch (Exception e) {
+
             error(e.getMessage());
         }
     }
 
     private void mensaje(String texto) {
 
-        JOptionPane.showMessageDialog(
-                this,
-                texto);
+        mostrarMensaje.accept(texto);
     }
 
     private void error(String texto) {
 
-        JOptionPane.showMessageDialog(
-                this,
-                texto,
-                "Error",
-                JOptionPane.ERROR_MESSAGE);
+        mostrarError.accept(texto);
     }
 }
