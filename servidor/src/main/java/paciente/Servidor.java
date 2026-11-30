@@ -53,6 +53,11 @@ import imagen.ImagenesService;
 import imagen.ImagenesServiceImpl;
 import imagen.ImagenesServidorHttp;
 
+import informe.InformesRepositorioMemoria;
+import informe.InformesService;
+import informe.InformesServiceImpl;
+import informe.InformesServidorHttp;
+
 import solicitud.ListaEsperaService;
 import solicitud.ListaEsperaServiceImpl;
 // CU07: incidencias comunicadas por pacientes.
@@ -104,6 +109,11 @@ public class Servidor {
         // CU17 y CU18: repositorio compartido de imágenes.
         ImagenesRepositorioMemoria imagenes =
                 new ImagenesRepositorioMemoria();
+
+        // CU15 y CU16: repositorio de informes de pruebas.
+        InformesRepositorioMemoria informes =
+                new InformesRepositorioMemoria();
+
         ReglasPrioridadRepositorioMemoria reglasPrioridad =
                 new ReglasPrioridadRepositorioMemoria();
 
@@ -234,6 +244,13 @@ public class Servidor {
                         solicitudes
                 );
 
+        // CU15: creación de informes de pruebas realizadas.
+        InformesService servicioInformes =
+                new InformesServiceImpl(
+                        solicitudes,
+                        informes
+                );
+
         ListaEsperaService servicioListaEspera =
                 new ListaEsperaServiceImpl(solicitudes);
 
@@ -334,6 +351,13 @@ public class Servidor {
                 http,
                 servicioImagenes
         );
+
+        // CU15: rutas HTTP de creación de informes.
+        InformesServidorHttp.registrar(
+                http,
+                servicioInformes
+        );
+
         ReglasPrioridadServidorHttp.registrar(
                 http,
                 servicioReglasPrioridad
@@ -419,6 +443,8 @@ public class Servidor {
         System.out.println("/imagenes?solicitudId={id}");
         System.out.println("/imagenes/{id}");
         System.out.println("POST /imagenes");
+        System.out.println("/informes/pendientes");
+        System.out.println("POST /informes");
 
         // CU07: comunicar incidencias del paciente.
         System.out.println("/incidencias-pacientes");
