@@ -239,24 +239,6 @@ Alternativas: limitar cada día a un único intervalo; validar también las regl
 Motivo: admitir horarios con pausas sin duplicar la validación de negocio; el servidor sigue siendo la autoridad para aceptar o rechazar la configuración.
 Consecuencias: el horario se almacena en memoria y se pierde al reiniciar el servidor. El cliente y el servidor mantienen sus modelos en sus respectivos módulos. Las ramas de implementación son feature/CU35-servidor y feature/CU35-cliente.
 
-## D-034 · Marcar una prueba como realizada (CU19)
-Fecha: 27/11/2026 · It. 5 · Acta: 9 · Issue: #169, #171, #172
-Contexto: CU19 permite al médico marcar como realizada una prueba asociada a una cita. Las citas de CU25 pueden estar vinculadas a solicitudes de prueba, y el sistema identifica al médico mediante su rol y su identificador (D-016, D-023 y D-032).
-Decisión: solo el médico asignado a la cita puede realizar la operación. Se aceptan citas `PROGRAMADA` o `CONFIRMADA`; la cita pasa a `REALIZADA` y, si está vinculada a una solicitud `CITADA`, esta también pasa a `REALIZADA`. Si la solicitud vinculada no existe o no está `CITADA`, se rechaza la operación sin modificar la cita.
-Alternativas: permitir realizar citas en otros estados o actualizar la cita aunque la solicitud vinculada no pueda actualizarse.
-Motivo: limitar la transición a citas vigentes y evitar inconsistencias entre la cita y la solicitud.
-Consecuencias: el servidor expone `POST /citas/{id}/realizar`. Los cambios de estado se guardan mediante los repositorios existentes y quedan pendientes de ratificación formal por el equipo.
-Pendiente de acordar: la aprobación formal del equipo.
-
-## D-035 · Registro de incidencias en pruebas (CU20)
-Fecha: 27/11/2026 · It. 5 · Acta: 9 · Issue: #170, #174, #175
-Contexto: CU20 permite al médico documentar incidencias asociadas a una cita, manteniendo el historial y evitando que el cliente determine quién y cuándo las registró.
-Decisión: solo el médico asignado a la cita puede registrar o consultar sus incidencias. Se aceptan todos los estados salvo `CANCELADA`; registrar una incidencia no cambia el estado de la cita. Cada envío crea una incidencia independiente, con descripción obligatoria y fecha y médico asignados por el servidor.
-Alternativas: sobrescribir la incidencia previa; aceptar fecha y médico desde el cliente; modificar el estado de la cita al registrar una incidencia.
-Motivo: conservar el historial y evitar que el cliente altere los datos de auditoría de la incidencia.
-Consecuencias: se exponen `POST /citas/{id}/incidencias` y `GET /citas/{id}/incidencias`; los registros se almacenan en memoria, de acuerdo con D-024.
-Pendiente de acordar: la aprobación formal del equipo y la longitud máxima de la descripción.
-
 
 ## D-034 · Configuración de las políticas de citación (CU36)
 Fecha: 23/11/2026 · It. 5 · Acta: 7 · Issue: #137, #138, #139
@@ -291,3 +273,38 @@ Alternativas: una ruta distinta para cada filtro; anular con `DELETE /solicitude
 Motivo: se reutiliza la ruta `/solicitudes` y su formato (D-022); `POST …/anulacion` deja claro que la solicitud se conserva.
 Consecuencias: el cliente HTTP construye la consulta con `FiltroSolicitudes.comoParametros()`. CU27 consulta la lista de espera por su ruta propia, `/listas-espera`.
 Pendiente de acordar: la aprobación formal del equipo, especialmente de Natalia (CU13).
+## D-038 · Cambio de prioridad por el personal administrativo (CU28)
+Fecha: 28/11/2026 · It. 6 · Acta: 19/11 · Issue: CU28 (padre, servidor y cliente) · Relacionada con CU13, CU25, CU27, CU37, D-017 y D-031
+Contexto: el médico fija la prioridad clínica al prescribir (CU11, CU12) y puede modificarla (CU13). CU28 permite al personal administrativo gestionar prioridades y CU37 permite al administrador configurar reglas de prioridad, pero no se ha definido qué puede cambiar el personal administrativo ni cómo se justifica.
+Decisión: (1) El personal administrativo puede cambiar la prioridad (urgente, preferente u ordinaria) de una solicitud en `PENDIENTE_CITACION`; las solicitudes citadas, realizadas o anuladas no se pueden cambiar (D-031). (2) Cada cambio exige una regla de prioridad activa de CU37 y un motivo no vacío, y la nueva prioridad debe ser distinta de la actual. (3) Solo cambia la prioridad; los datos clínicos y el resto de la solicitud se conservan. (4) Cada cambio se guarda en un historial (`CambioPrioridad`) con la prioridad anterior, la nueva, la regla, el motivo, quién lo hizo y cuándo (D-017). (5) CU27 y CU25 usan la prioridad vigente, sin cambios en su código. (propuesta)
+Alternativas: cambiar la prioridad sin regla ni motivo; permitir solo subir la prioridad; guardar únicamente la última modificación en la propia solicitud.
+Motivo: la regla de CU37 y el motivo justifican cada cambio frente al criterio clínico del médico, y el historial permite saber quién alteró el orden de la lista de espera y por qué.
+Consecuencias: `SolicitudPrueba` gana un método `conPrioridad`, como ya tiene `conId` y `conEstado`. Se crean la entidad `CambioPrioridad`, su repositorio en memoria (D-024) y el servicio `PrioridadesService`. CU28 depende del repositorio de reglas de CU37.
+Pendiente de acordar: la aprobación formal del equipo, si el personal administrativo puede bajar una prioridad fijada por el médico o solo subirla, y la relación definitiva con las reglas de CU37 (con Carlos).
+
+## D-039 · Rutas HTTP de la gestión de prioridades (CU28)
+Fecha: 28/11/2026 · It. 6 · Acta: 19/11 · Issue: CU28 (servidor y cliente) · Relacionada con D-022, D-037 y D-038
+Contexto: CU28 necesita rutas para consultar las solicitudes pendientes con su prioridad, cambiar la prioridad y consultar el historial.
+Decisión: (1) `GET /prioridades?prioridad=` devuelve las solicitudes en `PENDIENTE_CITACION`, ordenadas por prioridad, fecha de solicitud e id, con filtro opcional por prioridad. (2) `PUT /prioridades/{solicitudId}` cambia la prioridad con el cuerpo `{"prioridad": "...", "reglaPrioridadId": ..., "motivo": "..."}`. (3) `GET /prioridades/{solicitudId}/historial` devuelve los cambios del más reciente al más antiguo. (4) `GET /prioridades/reglas` devuelve las reglas de prioridad activas de CU37 (id, nombre, descripción y orden), ordenadas por su orden, para que el personal administrativo elija la regla aplicada; la ruta `/reglas-prioridad` de CU37 solo la puede usar el Administrador. (5) Errores: 403 `SIN_PERMISO`, 404 `NO_ENCONTRADO` si no existe la solicitud o la regla, 409 `ESTADO_NO_PERMITIDO` si la solicitud no está pendiente de citación, 400 `DATOS_INVALIDOS` y 405 `METODO_NO_PERMITIDO`. (propuesta)
+Alternativas: añadir las operaciones a `/solicitudes`, compartida con CU11 a CU13; reutilizar `/listas-espera` de CU27.
+Motivo: una ruta propia separa la gestión administrativa de la prioridad de la gestión clínica de CU13, que usa `/solicitudes` con el rol Médico.
+Consecuencias: el servidor registra un contexto nuevo `/prioridades`, sin cambiar las rutas de CU13, CU27 ni CU37. CU28 lee las reglas del repositorio de CU37 sin modificarlas.
+Pendiente de acordar: la aprobación formal del equipo.
+
+## D-040 · Marcar una prueba como realizada (CU19)
+Fecha: 27/11/2026 · It. 5 · Acta: 9 · Issue: #169, #171, #172
+Contexto: CU19 permite al médico marcar como realizada una prueba asociada a una cita. Las citas de CU25 pueden estar vinculadas a solicitudes de prueba, y el sistema identifica al médico mediante su rol y su identificador (D-016, D-023 y D-032).
+Decisión: solo el médico asignado a la cita puede realizar la operación. Se aceptan citas `PROGRAMADA` o `CONFIRMADA`; la cita pasa a `REALIZADA` y, si está vinculada a una solicitud `CITADA`, esta también pasa a `REALIZADA`. Si la solicitud vinculada no existe o no está `CITADA`, se rechaza la operación sin modificar la cita.
+Alternativas: permitir realizar citas en otros estados o actualizar la cita aunque la solicitud vinculada no pueda actualizarse.
+Motivo: limitar la transición a citas vigentes y evitar inconsistencias entre la cita y la solicitud.
+Consecuencias: el servidor expone `POST /citas/{id}/realizar`. Los cambios de estado se guardan mediante los repositorios existentes y quedan pendientes de ratificación formal por el equipo.
+Pendiente de acordar: la aprobación formal del equipo.
+
+## D-041 · Registro de incidencias en pruebas (CU20)
+Fecha: 27/11/2026 · It. 5 · Acta: 9 · Issue: #170, #174, #175
+Contexto: CU20 permite al médico documentar incidencias asociadas a una cita, manteniendo el historial y evitando que el cliente determine quién y cuándo las registró.
+Decisión: solo el médico asignado a la cita puede registrar o consultar sus incidencias. Se aceptan todos los estados salvo `CANCELADA`; registrar una incidencia no cambia el estado de la cita. Cada envío crea una incidencia independiente, con descripción obligatoria y fecha y médico asignados por el servidor.
+Alternativas: sobrescribir la incidencia previa; aceptar fecha y médico desde el cliente; modificar el estado de la cita al registrar una incidencia.
+Motivo: conservar el historial y evitar que el cliente altere los datos de auditoría de la incidencia.
+Consecuencias: se exponen `POST /citas/{id}/incidencias` y `GET /citas/{id}/incidencias`; los registros se almacenan en memoria, de acuerdo con D-024.
+Pendiente de acordar: la aprobación formal del equipo y la longitud máxima de la descripción.
