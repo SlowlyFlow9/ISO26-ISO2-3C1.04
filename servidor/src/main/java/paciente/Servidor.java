@@ -41,6 +41,12 @@ import cita.PoliticaCitaRepositorioMemoria;
 import cita.PoliticaCitaService;
 import cita.PoliticaCitaServiceImpl;
 import cita.PoliticasCitaServidorHttp;
+
+// CU06: historial de pruebas realizadas.
+import cita.HistorialPruebasService;
+import cita.HistorialPruebasServiceImpl;
+import cita.HistorialPruebasServidorHttp;
+
 import notificacion.Notificacion;
 import notificacion.NotificacionesRepositorioMemoria;
 import notificacion.NotificacionesService;
@@ -195,6 +201,7 @@ public class Servidor {
 
         ListaEsperaService servicioListaEspera =
                 new ListaEsperaServiceImpl(solicitudes);
+
         ReglasPrioridadService servicioReglasPrioridad =
                 new ReglasPrioridadServiceImpl(reglasPrioridad);
 
@@ -213,6 +220,12 @@ public class Servidor {
                         identidadPaciente
                 );
 
+        // CU06: historial de pruebas realizadas.
+        // Reutiliza el servicio de citas existente.
+        HistorialPruebasService servicioHistorial =
+                new HistorialPruebasServiceImpl(
+                        servicioCitas
+                );
         NotificacionesService servicioNotificaciones =
                 new NotificacionesServiceImpl(
                         notificaciones,
@@ -252,6 +265,7 @@ public class Servidor {
                 http,
                 servicioListaEspera
         );
+
         ReglasPrioridadServidorHttp.registrar(
                 http,
                 servicioReglasPrioridad
@@ -273,6 +287,7 @@ public class Servidor {
                 http,
                 servicioAgendas
         );
+
         // CU35: registrar la configuracion horaria.
         HorarioServicioServidorHttp.registrar(
                 http,
@@ -285,6 +300,13 @@ public class Servidor {
                 servicioCitas
         );
 
+        // CU06: ruta HTTP del historial de pruebas
+        HistorialPruebasServidorHttp.registrar(
+                http,
+                servicioHistorial
+        );
+
+        // CU36: registrar la configuracion de politicas de citacion
         NotificacionesServidorHttp.registrar(
                 http,
                 servicioNotificaciones
@@ -314,5 +336,8 @@ public class Servidor {
         System.out.println("/citas/{id}/confirmar");
         System.out.println("/notificaciones");
         System.out.println("/politicas-citacion");
+
+        //CU06: consultar historial de pruebas realizadas
+        System.out.println("/historial-pruebas");
     }
 }
