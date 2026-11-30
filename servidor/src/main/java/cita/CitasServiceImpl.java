@@ -131,7 +131,7 @@ public class CitasServiceImpl
         return repositorio.guardar(confirmada).copia();
     }
 
-    //CU04: Cancela una cita del propio paciente (D-038).
+    //CU04: Cancela una cita del propio paciente (D-045).
     @Override
     public synchronized Cita cancelarMiCita(
             Usuario solicitante,

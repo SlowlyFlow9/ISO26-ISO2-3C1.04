@@ -273,8 +273,75 @@ Alternativas: una ruta distinta para cada filtro; anular con `DELETE /solicitude
 Motivo: se reutiliza la ruta `/solicitudes` y su formato (D-022); `POST …/anulacion` deja claro que la solicitud se conserva.
 Consecuencias: el cliente HTTP construye la consulta con `FiltroSolicitudes.comoParametros()`. CU27 consulta la lista de espera por su ruta propia, `/listas-espera`.
 Pendiente de acordar: la aprobación formal del equipo, especialmente de Natalia (CU13).
+## D-038 · Cambio de prioridad por el personal administrativo (CU28)
+Fecha: 28/11/2026 · It. 6 · Acta: 19/11 · Issue: CU28 (padre, servidor y cliente) · Relacionada con CU13, CU25, CU27, CU37, D-017 y D-031
+Contexto: el médico fija la prioridad clínica al prescribir (CU11, CU12) y puede modificarla (CU13). CU28 permite al personal administrativo gestionar prioridades y CU37 permite al administrador configurar reglas de prioridad, pero no se ha definido qué puede cambiar el personal administrativo ni cómo se justifica.
+Decisión: (1) El personal administrativo puede cambiar la prioridad (urgente, preferente u ordinaria) de una solicitud en `PENDIENTE_CITACION`; las solicitudes citadas, realizadas o anuladas no se pueden cambiar (D-031). (2) Cada cambio exige una regla de prioridad activa de CU37 y un motivo no vacío, y la nueva prioridad debe ser distinta de la actual. (3) Solo cambia la prioridad; los datos clínicos y el resto de la solicitud se conservan. (4) Cada cambio se guarda en un historial (`CambioPrioridad`) con la prioridad anterior, la nueva, la regla, el motivo, quién lo hizo y cuándo (D-017). (5) CU27 y CU25 usan la prioridad vigente, sin cambios en su código. (propuesta)
+Alternativas: cambiar la prioridad sin regla ni motivo; permitir solo subir la prioridad; guardar únicamente la última modificación en la propia solicitud.
+Motivo: la regla de CU37 y el motivo justifican cada cambio frente al criterio clínico del médico, y el historial permite saber quién alteró el orden de la lista de espera y por qué.
+Consecuencias: `SolicitudPrueba` gana un método `conPrioridad`, como ya tiene `conId` y `conEstado`. Se crean la entidad `CambioPrioridad`, su repositorio en memoria (D-024) y el servicio `PrioridadesService`. CU28 depende del repositorio de reglas de CU37.
+Pendiente de acordar: la aprobación formal del equipo, si el personal administrativo puede bajar una prioridad fijada por el médico o solo subirla, y la relación definitiva con las reglas de CU37 (con Carlos).
 
-## D-038 · Cancelación de citas por el paciente (CU04)
+## D-039 · Rutas HTTP de la gestión de prioridades (CU28)
+Fecha: 28/11/2026 · It. 6 · Acta: 19/11 · Issue: CU28 (servidor y cliente) · Relacionada con D-022, D-037 y D-038
+Contexto: CU28 necesita rutas para consultar las solicitudes pendientes con su prioridad, cambiar la prioridad y consultar el historial.
+Decisión: (1) `GET /prioridades?prioridad=` devuelve las solicitudes en `PENDIENTE_CITACION`, ordenadas por prioridad, fecha de solicitud e id, con filtro opcional por prioridad. (2) `PUT /prioridades/{solicitudId}` cambia la prioridad con el cuerpo `{"prioridad": "...", "reglaPrioridadId": ..., "motivo": "..."}`. (3) `GET /prioridades/{solicitudId}/historial` devuelve los cambios del más reciente al más antiguo. (4) `GET /prioridades/reglas` devuelve las reglas de prioridad activas de CU37 (id, nombre, descripción y orden), ordenadas por su orden, para que el personal administrativo elija la regla aplicada; la ruta `/reglas-prioridad` de CU37 solo la puede usar el Administrador. (5) Errores: 403 `SIN_PERMISO`, 404 `NO_ENCONTRADO` si no existe la solicitud o la regla, 409 `ESTADO_NO_PERMITIDO` si la solicitud no está pendiente de citación, 400 `DATOS_INVALIDOS` y 405 `METODO_NO_PERMITIDO`. (propuesta)
+Alternativas: añadir las operaciones a `/solicitudes`, compartida con CU11 a CU13; reutilizar `/listas-espera` de CU27.
+Motivo: una ruta propia separa la gestión administrativa de la prioridad de la gestión clínica de CU13, que usa `/solicitudes` con el rol Médico.
+Consecuencias: el servidor registra un contexto nuevo `/prioridades`, sin cambiar las rutas de CU13, CU27 ni CU37. CU28 lee las reglas del repositorio de CU37 sin modificarlas.
+Pendiente de acordar: la aprobación formal del equipo.
+
+## D-040 · Marcar una prueba como realizada (CU19)
+Fecha: 27/11/2026 · It. 5 · Acta: 9 · Issue: #169, #171, #172
+Contexto: CU19 permite al médico marcar como realizada una prueba asociada a una cita. Las citas de CU25 pueden estar vinculadas a solicitudes de prueba, y el sistema identifica al médico mediante su rol y su identificador (D-016, D-023 y D-032).
+Decisión: solo el médico asignado a la cita puede realizar la operación. Se aceptan citas `PROGRAMADA` o `CONFIRMADA`; la cita pasa a `REALIZADA` y, si está vinculada a una solicitud `CITADA`, esta también pasa a `REALIZADA`. Si la solicitud vinculada no existe o no está `CITADA`, se rechaza la operación sin modificar la cita.
+Alternativas: permitir realizar citas en otros estados o actualizar la cita aunque la solicitud vinculada no pueda actualizarse.
+Motivo: limitar la transición a citas vigentes y evitar inconsistencias entre la cita y la solicitud.
+Consecuencias: el servidor expone `POST /citas/{id}/realizar`. Los cambios de estado se guardan mediante los repositorios existentes y quedan pendientes de ratificación formal por el equipo.
+Pendiente de acordar: la aprobación formal del equipo.
+
+## D-041 · Registro de incidencias en pruebas (CU20)
+Fecha: 27/11/2026 · It. 5 · Acta: 9 · Issue: #170, #174, #175
+Contexto: CU20 permite al médico documentar incidencias asociadas a una cita, manteniendo el historial y evitando que el cliente determine quién y cuándo las registró.
+Decisión: solo el médico asignado a la cita puede registrar o consultar sus incidencias. Se aceptan todos los estados salvo `CANCELADA`; registrar una incidencia no cambia el estado de la cita. Cada envío crea una incidencia independiente, con descripción obligatoria y fecha y médico asignados por el servidor.
+Alternativas: sobrescribir la incidencia previa; aceptar fecha y médico desde el cliente; modificar el estado de la cita al registrar una incidencia.
+Motivo: conservar el historial y evitar que el cliente altere los datos de auditoría de la incidencia.
+Consecuencias: se exponen `POST /citas/{id}/incidencias` y `GET /citas/{id}/incidencias`; los registros se almacenan en memoria, de acuerdo con D-024.
+Pendiente de acordar: la aprobación formal del equipo y la longitud máxima de la descripción.
+
+## D-043 · Modelo y almacenamiento de imágenes de pruebas (CU17 y CU18)
+
+Fecha: 28/11/2026 · It.: pendiente de confirmar · Acta: pendiente · Issue: #181, #182, #183, #184, #185, #186
+
+Contexto: RF17 permite al médico consultar imágenes de pruebas y RF18 permite crearlas. Ambos casos de uso necesitan compartir un modelo de datos y un mecanismo de almacenamiento que permita recuperar las imágenes previamente registradas.
+
+Decisión: (1) CU17 y CU18 comparten la entidad `ImagenPrueba`, formada por identificador, identificador de solicitud, nombre, tipo de contenido, contenido en Base64, identificador del médico que registra la imagen y fecha de creación. (2) Se utiliza `ResumenImagenPrueba` para devolver los listados sin incluir el contenido de las imágenes. (3) Las imágenes se almacenan mediante la interfaz `ImagenesRepositorio`, con una implementación en memoria denominada `ImagenesRepositorioMemoria`, siguiendo D-024. (4) Cada imagen debe estar asociada a una solicitud de prueba existente. Una solicitud puede contener varias imágenes. (5) El identificador y la fecha de creación son asignados por el servidor. El médico que registra la imagen se obtiene del usuario solicitante mediante `X-Medico-Id`. (propuesta)
+
+Alternativas: almacenar los archivos directamente en el sistema de ficheros; utilizar una base de datos; almacenar las imágenes en un repositorio externo; devolver el contenido completo de todas las imágenes en cada consulta.
+
+Motivo: reutilizar el modelo y el repositorio evita duplicar funcionalidades entre CU17 y CU18. La interfaz de repositorio permite sustituir el almacenamiento en memoria sin modificar la lógica de negocio. Separar el resumen del contenido completo reduce la cantidad de información transmitida durante las consultas.
+
+Consecuencias: las imágenes se pierden al reiniciar el servidor. El cliente y el servidor mantienen sus respectivos modelos compatibles mediante HTTP/JSON, siguiendo D-022. Las imágenes creadas mediante CU18 quedan disponibles para su consulta mediante CU17.
+
+Pendiente de acordar: la ratificación formal del equipo, la persistencia definitiva de las imágenes y su futura integración con los sistemas externos de información clínica.
+
+## D-044 · Validación, permisos y comunicación de imágenes de pruebas (CU17 y CU18)
+
+Fecha: 28/11/2026 · It.: pendiente de confirmar · Acta: pendiente · Issue: #181, #182, #183, #184, #185, #186
+
+Contexto: CU17 y CU18 necesitan establecer las operaciones HTTP, los permisos de acceso y las condiciones que debe cumplir una imagen antes de registrarse.
+
+Decisión: (1) Solo el rol Médico puede consultar y registrar imágenes, siguiendo D-016 y D-023. Para registrar imágenes se exige además un identificador de médico positivo, reutilizando el mecanismo de identificación de D-035. (2) Se admiten archivos PNG y JPEG con un tamaño máximo de 5 MiB y 16 millones de píxeles. (3) Se comprueba el contenido real de la imagen, su formato, sus dimensiones y la validez de su nombre. (4) El cliente realiza comprobaciones previas y el servidor aplica la validación definitiva, siguiendo D-013. (5) Se establecen las rutas `GET /imagenes?solicitudId={id}`, `GET /imagenes/{id}` y `POST /imagenes`. Las consultas correctas devuelven HTTP 200 y la creación devuelve HTTP 201. (6) Las pantallas se implementan mediante Swing, siguiendo D-020, y utilizan SwingWorker para evitar bloquear la interfaz durante la lectura de archivos y la comunicación HTTP. (7) El registro no modifica el estado de la solicitud. (propuesta)
+
+Alternativas: admitir cualquier formato de archivo; validar únicamente la extensión; transmitir las imágenes mediante multipart/form-data; utilizar una ruta independiente para cada caso de uso; integrar directamente formatos clínicos como DICOM.
+
+Motivo: limitar los formatos y las dimensiones reduce la posibilidad de registrar archivos incorrectos o excesivamente grandes. La comprobación del contenido real evita aceptar archivos que únicamente tienen una extensión de imagen. Reutilizar HTTP/JSON mantiene la coherencia con las decisiones arquitectónicas existentes.
+
+Consecuencias: el servidor gestiona los errores mediante códigos HTTP 400, 403, 404, 405, 413 y 415. La creación permite seleccionar, previsualizar y registrar imágenes, mientras que la consulta permite obtener el listado y visualizar una imagen individual. El control de acceso es provisional y se basa en los datos declarados por el cliente, sin autenticación real ni comprobación de propiedad de la solicitud.
+
+Pendiente de acordar: la aprobación de los formatos y límites propuestos, la necesidad de admitir DICOM, los estados de solicitud en los que se pueden registrar imágenes y las reglas definitivas de autorización y acceso a información clínica.
+
+## D-045 · Cancelación de citas por el paciente (CU04)
 Fecha: 27/11/2026 · It. 7 · Acta: 9 · Issue: #162, #165, #166 · Relacionada con CU01, CU02, CU25, CU27 y CU36
 Contexto: CU04 permite al paciente cancelar sus citas. CU25 ya cancela citas desde administración y devuelve la solicitud a `PENDIENTE_CITACION` (D-032), y D-034 define una antelación mínima de cancelación, pero ninguna dice cómo cancela el propio paciente.
 Decisión: (1) `CitasService` incorpora `cancelarMiCita(usuario, citaId)`, que exige el rol Paciente (D-016 y D-023) y que la cita sea del paciente; una cita ajena se trata como inexistente, igual que en CU01 y CU02. (2) Solo se puede cancelar una cita `PROGRAMADA` o `CONFIRMADA`; en otro estado se lanza `CitaNoModificableException`. (3) La cancelación reutiliza la de CU25 (`CitasAdministracionServiceImpl.cancelarCita`): la cita pasa a `CANCELADA`, su hueco queda libre y la solicitud vuelve a `PENDIENTE_CITACION`. (4) Se aplica al paciente `cancelacionMinimaHoras` de la política de citación (D-034): si faltan menos horas para la cita, se lanza `CancelacionFueraDePlazoException`; justo en el límite se permite. El personal administrativo no está sujeto a este plazo. (5) Ruta HTTP: `POST /citas/{id}/cancelar`, con 200, 400 (identificador inválido), 403 (sin permiso o sin vinculación), 404 (cita inexistente o ajena), 405 y 409 (`NO_CANCELABLE` o `FUERA_DE_PLAZO`). (propuesta)

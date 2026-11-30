@@ -6,7 +6,10 @@ import java.time.LocalDateTime;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 import com.sun.net.httpserver.HttpExchange;
@@ -22,6 +25,9 @@ import paciente.Usuario;
  * GET  /citas
  * GET  /citas/{id}
  * POST /citas/{id}/confirmar
+ * POST /citas/{id}/realizar
+ * GET  /citas/{id}/incidencias
+ * POST /citas/{id}/incidencias
  * POST /citas/{id}/cancelar
  */
 
@@ -42,6 +48,26 @@ public final class CitasServidorHttp {
             HttpServer servidor,
             CitasService servicio) {
 
+        registrar(servidor, servicio, null, null);
+    }
+
+    public static void registrar(
+            HttpServer servidor,
+            CitasService servicio,
+            CitasRealizacionService servicioRealizacion) {
+        registrar(
+                servidor,
+                servicio,
+                servicioRealizacion,
+                null);
+    }
+
+    public static void registrar(
+            HttpServer servidor,
+            CitasService servicio,
+            CitasRealizacionService servicioRealizacion,
+            CitasIncidenciasService servicioIncidencias) {
+
         if (servidor == null || servicio == null) {
             throw new IllegalArgumentException(
                     "Servidor y servicio obligatorios");
@@ -50,7 +76,11 @@ public final class CitasServidorHttp {
         servidor.createContext("/citas", exchange -> {
 
             try {
-                atender(exchange, servicio);
+                atender(
+                        exchange,
+                        servicio,
+                        servicioRealizacion,
+                        servicioIncidencias);
 
             } catch (SinPermisoException
                     | PacienteNoVinculadoException e) {
@@ -58,7 +88,8 @@ public final class CitasServidorHttp {
                 responder(exchange, 403,
                         error("SIN_PERMISO", e.getMessage()));
 
-            } catch (CitaNoEncontradaException e) {
+            } catch (CitaNoEncontradaException
+                    | SolicitudNoEncontradaException e) {
 
                 responder(exchange, 404,
                         error("NO_ENCONTRADA", e.getMessage()));
@@ -67,6 +98,22 @@ public final class CitasServidorHttp {
 
                 responder(exchange, 409,
                         error("NO_CONFIRMABLE", e.getMessage()));
+
+            } catch (CitaNoRealizableException e) {
+
+                responder(exchange, 409,
+                        error("NO_REALIZABLE", e.getMessage()));
+
+            } catch (CitaNoIncidenciableException e) {
+
+                responder(exchange, 409,
+                        error("NO_INCIDENCIABLE", e.getMessage()));
+
+            } catch (JsonParseException e) {
+
+                responder(exchange, 400,
+                        error("DATOS_INVALIDOS",
+                                "El cuerpo de la petición no es JSON válido"));
 
             } catch (CitaNoModificableException e) {
 
@@ -94,11 +141,16 @@ public final class CitasServidorHttp {
 
     private static void atender(
             HttpExchange exchange,
-            CitasService servicio)
+            CitasService servicio,
+            CitasRealizacionService servicioRealizacion,
+            CitasIncidenciasService servicioIncidencias)
             throws IOException, SinPermisoException,
             PacienteNoVinculadoException,
             CitaNoEncontradaException,
             CitaNoConfirmableException,
+            CitaNoRealizableException,
+            SolicitudNoEncontradaException,
+            CitaNoIncidenciableException,
             CitaNoModificableException,
             CancelacionFueraDePlazoException {
 
@@ -108,7 +160,7 @@ public final class CitasServidorHttp {
         String metodo =
                 exchange.getRequestMethod();
 
-        Usuario paciente = leerUsuario(exchange);
+        Usuario usuario = leerUsuario(exchange);
 
         // CU01 - Listar las citas propias.
         if (ruta.equals("/citas")) {
@@ -121,7 +173,7 @@ public final class CitasServidorHttp {
 
             responder(exchange, 200,
                     GSON.toJson(
-                            servicio.listarMisCitas(paciente)));
+                            servicio.listarMisCitas(usuario)));
             return;
         }
 
@@ -149,7 +201,56 @@ public final class CitasServidorHttp {
                 responder(exchange, 200,
                         GSON.toJson(
                                 servicio.consultarMiCita(
-                                        paciente, citaId)));
+                                        usuario, citaId)));
+                return;
+            }
+
+            if (partes.length == 4
+                    && partes[3].equals("realizar")) {
+                if (!metodo.equals("POST")) {
+                    responder(exchange, 405,
+                            error("METODO_NO_PERMITIDO", null));
+                    return;
+                }
+                if (servicioRealizacion == null) {
+                    responder(exchange, 404,
+                            error("NO_ENCONTRADA", null));
+                    return;
+                }
+
+                responder(exchange, 200,
+                        GSON.toJson(
+                                servicioRealizacion.marcarRealizada(
+                                        usuario, citaId)));
+                return;
+            }
+
+            if (partes.length == 4
+                    && partes[3].equals("incidencias")) {
+                if (servicioIncidencias == null) {
+                    responder(exchange, 404,
+                            error("NO_ENCONTRADA", null));
+                    return;
+                }
+
+                if (metodo.equals("GET")) {
+                    responder(exchange, 200,
+                            GSON.toJson(
+                                    servicioIncidencias.listarIncidencias(
+                                            usuario, citaId)));
+                    return;
+                }
+                if (metodo.equals("POST")) {
+                    IncidenciaCita incidencia =
+                            servicioIncidencias.registrarIncidencia(
+                                    usuario,
+                                    citaId,
+                                    leerDescripcion(exchange));
+                    responder(exchange, 201, GSON.toJson(incidencia));
+                    return;
+                }
+                responder(exchange, 405,
+                        error("METODO_NO_PERMITIDO", null));
                 return;
             }
 
@@ -165,7 +266,7 @@ public final class CitasServidorHttp {
 
                 Cita confirmada =
                         servicio.confirmarMiCita(
-                                paciente, citaId);
+                                usuario, citaId);
 
                 responder(exchange, 200,
                         GSON.toJson(confirmada));
@@ -185,13 +286,35 @@ public final class CitasServidorHttp {
                 responder(exchange, 200,
                         GSON.toJson(
                                 servicio.cancelarMiCita(
-                                        paciente, citaId)));
+                                        usuario, citaId)));
                 return;
             }
         }
 
         responder(exchange, 404,
                 error("NO_ENCONTRADA", null));
+    }
+
+    private static String leerDescripcion(
+            HttpExchange exchange) throws IOException {
+        String cuerpo = new String(
+                exchange.getRequestBody().readAllBytes(),
+                StandardCharsets.UTF_8);
+        JsonElement elemento = JsonParser.parseString(cuerpo);
+        if (!elemento.isJsonObject()) {
+            throw new IllegalArgumentException(
+                    "El cuerpo debe ser un objeto JSON");
+        }
+
+        JsonObject json = elemento.getAsJsonObject();
+        JsonElement descripcion = json.get("descripcion");
+        if (descripcion == null
+                || !descripcion.isJsonPrimitive()
+                || !descripcion.getAsJsonPrimitive().isString()) {
+            throw new IllegalArgumentException(
+                    "La descripción de la incidencia es obligatoria");
+        }
+        return descripcion.getAsString();
     }
 
     private static Usuario leerUsuario(
@@ -202,6 +325,8 @@ public final class CitasServidorHttp {
 
         String rol = exchange.getRequestHeaders()
                 .getFirst("X-Rol");
+        String medicoId = exchange.getRequestHeaders()
+                .getFirst("X-Medico-Id");
 
         if (nombre == null || nombre.isBlank()
                 || rol == null) {
@@ -209,8 +334,17 @@ public final class CitasServidorHttp {
         }
 
         try {
-            return new Usuario(
-                    nombre, Rol.valueOf(rol));
+            Rol rolUsuario = Rol.valueOf(rol);
+            if (medicoId == null) {
+                return new Usuario(nombre, rolUsuario);
+            }
+
+            long id = Long.parseLong(medicoId);
+            if (id <= 0) {
+                return null;
+            }
+
+            return new Usuario(nombre, rolUsuario, id);
 
         } catch (IllegalArgumentException e) {
             return null;

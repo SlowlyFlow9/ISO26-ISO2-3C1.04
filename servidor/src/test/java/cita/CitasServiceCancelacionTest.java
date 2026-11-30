@@ -22,7 +22,7 @@ import solicitud.Prioridad;
 import solicitud.SolicitudPrueba;
 import solicitud.SolicitudesRepositorioMemoria;
 
-/** CU04: cancelación de citas por el paciente (D-038). */
+/** CU04: cancelación de citas por el paciente (D-045). */
 class CitasServiceCancelacionTest {
 
     private static final Usuario PACIENTE =

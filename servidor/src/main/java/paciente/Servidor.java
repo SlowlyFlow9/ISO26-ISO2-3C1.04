@@ -2,6 +2,7 @@ package paciente;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 import com.sun.net.httpserver.HttpServer;
@@ -21,22 +22,61 @@ import agenda.HuecosAgendaServidorHttp;
 
 import solicitud.ListaEsperaService;
 import solicitud.ListaEsperaServiceImpl;
+import solicitud.ReglasPrioridadRepositorioMemoria;
+import solicitud.ReglasPrioridadService;
+import solicitud.ReglasPrioridadServiceImpl;
+import solicitud.ReglasPrioridadServidorHttp;
+import solicitud.CambiosPrioridadRepositorioMemoria;
+import solicitud.PrioridadesService;
+import solicitud.PrioridadesServiceImpl;
+import solicitud.PrioridadesServidorHttp;
 import cita.Cita;
 import cita.CitasAdministracionServiceImpl;
 import cita.CitasRepositorioMemoria;
 import cita.CitasService;
 import cita.CitasServiceImpl;
+import cita.CitasRealizacionService;
+import cita.CitasRealizacionServiceImpl;
+import cita.CitasIncidenciasService;
+import cita.CitasIncidenciasServiceImpl;
 import cita.CitasServidorHttp;
 import cita.EstadoCita;
 import cita.IdentidadPacienteMemoria;
+import cita.IncidenciasRepositorioMemoria;
 import cita.PoliticaCitaRepositorioMemoria;
 import cita.PoliticaCitaService;
 import cita.PoliticaCitaServiceImpl;
 import cita.PoliticasCitaServidorHttp;
+
+import imagen.ImagenesRepositorioMemoria;
+import imagen.ImagenesService;
+import imagen.ImagenesServiceImpl;
+import imagen.ImagenesServidorHttp;
+
+import solicitud.ListaEsperaService;
+import solicitud.ListaEsperaServiceImpl;
+// CU07: incidencias comunicadas por pacientes.
+import incidencia.IncidenciasPacienteRepositorio;
+import incidencia.IncidenciasPacienteRepositorioMemoria;
+import incidencia.IncidenciasPacienteService;
+import incidencia.IncidenciasPacienteServiceImpl;
+import incidencia.IncidenciasPacienteServidorHttp;
+
+// CU06: historial de pruebas realizadas.
+import cita.HistorialPruebasService;
+import cita.HistorialPruebasServiceImpl;
+import cita.HistorialPruebasServidorHttp;
+
+import notificacion.Notificacion;
+import notificacion.NotificacionesRepositorioMemoria;
+import notificacion.NotificacionesService;
+import notificacion.NotificacionesServiceImpl;
+import notificacion.NotificacionesServidorHttp;
 import solicitud.SolicitudesRepositorioMemoria;
 import solicitud.SolicitudesService;
 import solicitud.SolicitudesServiceImpl;
 import solicitud.SolicitudesServidorHttp;
+
 import tipoprueba.RepositorioTiposPruebaMemoria;
 import tipoprueba.TipoPrueba;
 
@@ -61,13 +101,27 @@ public class Servidor {
         SolicitudesRepositorioMemoria solicitudes =
                 new SolicitudesRepositorioMemoria();
 
+        // CU17 y CU18: repositorio compartido de imágenes.
+        ImagenesRepositorioMemoria imagenes =
+                new ImagenesRepositorioMemoria();
+        ReglasPrioridadRepositorioMemoria reglasPrioridad =
+                new ReglasPrioridadRepositorioMemoria();
+
         // CU14 y CU29: repositorios de agendas y huecos.
         // CU01 y CU02: repositorio compartido de citas.
         CitasRepositorioMemoria citas =
                 new CitasRepositorioMemoria();
+        IncidenciasRepositorioMemoria incidencias =
+                new IncidenciasRepositorioMemoria();
 
         IdentidadPacienteMemoria identidadPaciente =
                 new IdentidadPacienteMemoria();
+
+        // CU07: repositorio de incidencias del paciente.
+        IncidenciasPacienteRepositorio incidenciasPaciente =
+                new IncidenciasPacienteRepositorioMemoria();
+        NotificacionesRepositorioMemoria notificaciones =
+                new NotificacionesRepositorioMemoria();
 
         // CU36: repositorio de politicas de citacion.
         PoliticaCitaRepositorioMemoria politicaCita =
@@ -111,7 +165,6 @@ public class Servidor {
                     "Agenda de demostracion creada: ID "
                     + agendaDemo.getId());
 
-
             // CU02: paciente de demostracion.
             Paciente pacienteDemo = new Paciente();
 
@@ -147,15 +200,23 @@ public class Servidor {
 
             citas.guardar(citaDemo);
 
+            notificaciones.guardar(new Notificacion(
+                    1L,
+                    pacienteDemo.getId(),
+                    "Aviso de demostración",
+                    "Esta notificación permite comprobar la consulta de CU05.",
+                    LocalDateTime.now(),
+                    false));
+
             System.out.println(
                     "CU02 - Usuario: paciente-demo");
+
             System.out.println(
                     "CU02 - Cita de demostracion: ID "
                     + citaDemo.getId());
-
         }
 
-        // 3. Crear los servicios
+        // 3. Crear los servicios.
         PacientesService servicioPacientes =
                 new PacientesServiceImpl(pacientes);
 
@@ -166,8 +227,27 @@ public class Servidor {
                         solicitudes
                 );
 
+        // CU17: consulta de imágenes de pruebas.
+        ImagenesService servicioImagenes =
+                new ImagenesServiceImpl(
+                        imagenes,
+                        solicitudes
+                );
+
         ListaEsperaService servicioListaEspera =
                 new ListaEsperaServiceImpl(solicitudes);
+
+        ReglasPrioridadService servicioReglasPrioridad =
+                new ReglasPrioridadServiceImpl(reglasPrioridad);
+
+        // CU28: gestión de prioridades con las reglas de CU37.
+        PrioridadesService servicioPrioridades =
+                new PrioridadesServiceImpl(
+                        solicitudes,
+                        reglasPrioridad,
+                        new CambiosPrioridadRepositorioMemoria()
+                );
+
         // CU04: la cancelación del paciente reutiliza la lógica de CU25.
         CitasAdministracionServiceImpl administracionCitas =
                 new CitasAdministracionServiceImpl(
@@ -187,6 +267,34 @@ public class Servidor {
                         politicaCita
                 );
 
+        CitasRealizacionService servicioCitasMedico =
+                new CitasRealizacionServiceImpl(
+                        citas,
+                        solicitudes
+                );
+        CitasIncidenciasService servicioIncidencias =
+                new CitasIncidenciasServiceImpl(
+                        citas,
+                        incidencias
+                );
+        // CU07: servicio de incidencias del paciente.
+        IncidenciasPacienteService servicioIncidenciasPaciente =
+                new IncidenciasPacienteServiceImpl(
+                        incidenciasPaciente,
+                        identidadPaciente,
+                        servicioCitas
+                );
+        // CU06: historial de pruebas realizadas.
+        // Reutiliza el servicio de citas existente.
+        HistorialPruebasService servicioHistorial =
+                new HistorialPruebasServiceImpl(
+                        servicioCitas
+                );
+        NotificacionesService servicioNotificaciones =
+                new NotificacionesServiceImpl(
+                        notificaciones,
+                        identidadPaciente);
+
         // CU29: servicio de gestión de huecos.
         HuecosAgendaService servicioHuecos =
                 new HuecosAgendaServiceImpl(
@@ -202,7 +310,6 @@ public class Servidor {
 
         HorarioServicioService servicioHorario =
                 new HorarioServicioServiceImpl(horario);
-
 
         // 4. Arrancar el servidor HTTP.
         HttpServer http =
@@ -222,6 +329,22 @@ public class Servidor {
                 servicioListaEspera
         );
 
+        // CU17: rutas HTTP de consulta de imágenes.
+        ImagenesServidorHttp.registrar(
+                http,
+                servicioImagenes
+        );
+        ReglasPrioridadServidorHttp.registrar(
+                http,
+                servicioReglasPrioridad
+        );
+
+        // CU28: registrar rutas HTTP de prioridades.
+        PrioridadesServidorHttp.registrar(
+                http,
+                servicioPrioridades
+        );
+
         // CU29: registrar rutas HTTP de huecos.
         HuecosAgendaServidorHttp.registrar(
                 http,
@@ -232,6 +355,7 @@ public class Servidor {
                 http,
                 servicioAgendas
         );
+
         // CU35: registrar la configuracion horaria.
         HorarioServicioServidorHttp.registrar(
                 http,
@@ -241,7 +365,26 @@ public class Servidor {
         // CU01 y CU02: rutas HTTP de citas del paciente.
         CitasServidorHttp.registrar(
                 http,
-                servicioCitas
+                servicioCitas,
+                servicioCitasMedico,
+                servicioIncidencias
+        );
+
+        // CU07: ruta HTTP para comunicar incidencias.
+        IncidenciasPacienteServidorHttp.registrar(
+                http,
+                servicioIncidenciasPaciente
+        );
+        // CU06: ruta HTTP del historial de pruebas
+        HistorialPruebasServidorHttp.registrar(
+                http,
+                servicioHistorial
+        );
+
+        // CU36: registrar la configuracion de politicas de citacion
+        NotificacionesServidorHttp.registrar(
+                http,
+                servicioNotificaciones
         );
 
         // CU36: registrar la configuracion de politicas de citacion.
@@ -258,13 +401,26 @@ public class Servidor {
         System.out.println("/solicitudes");
         System.out.println("/solicitudes/tipos");
         System.out.println("/listas-espera");
+        System.out.println("/reglas-prioridad");
+        System.out.println("/prioridades");
         System.out.println("/huecos");
         System.out.println("/agendas-realizacion");
         System.out.println("/horarios-servicio");
         System.out.println("/citas");
         System.out.println("/citas/{id}");
         System.out.println("/citas/{id}/confirmar");
+        System.out.println("/citas/{id}/realizar");
+        System.out.println("/citas/{id}/incidencias");
+        System.out.println("/notificaciones");
         System.out.println("/citas/{id}/cancelar");
         System.out.println("/politicas-citacion");
+        System.out.println("/imagenes?solicitudId={id}");
+        System.out.println("/imagenes/{id}");
+        System.out.println("POST /imagenes");
+
+        // CU07: comunicar incidencias del paciente.
+        System.out.println("/incidencias-pacientes");
+        //CU06: consultar historial de pruebas realizadas
+        System.out.println("/historial-pruebas");
     }
 }

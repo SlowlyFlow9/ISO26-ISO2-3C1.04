@@ -6,11 +6,11 @@ import paciente.PacientesRepositorioMemoria;
 import solicitud.SolicitudesRepositorioMemoria;
 
 /** Monta el servicio de citas del paciente con sus dependencias vacías. */
-final class ServiciosCitasPrueba {
+public final class ServiciosCitasPrueba {
 
     private ServiciosCitasPrueba() { }
 
-    static CitasServiceImpl citas(
+    public static CitasServiceImpl citas(
             CitasRepositorioMemoria citas,
             IdentidadPacienteMemoria identidad) {
 
