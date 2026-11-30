@@ -26,7 +26,7 @@ import paciente.SinPermisoException;
 import paciente.Usuario;
 import solicitud.SolicitudesRepositorioMemoria;
 
-/** CU03: consulta de huecos libres y cambio de cita por el paciente (D-039). */
+/** CU03: consulta de huecos libres y cambio de cita por el paciente (D-046). */
 class CitasServiceCambioTest {
 
     private static final Usuario PACIENTE =

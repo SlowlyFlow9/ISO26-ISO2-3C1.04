@@ -133,7 +133,7 @@ public class CitasServiceImpl
         return repositorio.guardar(confirmada).copia();
     }
 
-    //CU04: Cancela una cita del propio paciente (D-038).
+    //CU04: Cancela una cita del propio paciente (D-045).
     @Override
     public synchronized Cita cancelarMiCita(
             Usuario solicitante,
@@ -159,7 +159,7 @@ public class CitasServiceImpl
         return administracion.cancelarCita(citaId);
     }
 
-    //CU03: huecos libres que cumplen la política de citación (D-039).
+    //CU03: huecos libres que cumplen la política de citación (D-046).
     @Override
     public List<HuecoLibre> listarHuecosLibres(
             Usuario solicitante)
@@ -185,7 +185,7 @@ public class CitasServiceImpl
                 .toList();
     }
 
-    //CU03: Cambia una cita del propio paciente a otro hueco libre (D-039).
+    //CU03: Cambia una cita del propio paciente a otro hueco libre (D-046).
     @Override
     public synchronized Cita cambiarMiCita(
             Usuario solicitante,
