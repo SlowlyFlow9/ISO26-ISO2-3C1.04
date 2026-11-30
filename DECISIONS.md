@@ -290,3 +290,12 @@ Alternativas: añadir las operaciones a `/solicitudes`, compartida con CU11 a CU
 Motivo: una ruta propia separa la gestión administrativa de la prioridad de la gestión clínica de CU13, que usa `/solicitudes` con el rol Médico.
 Consecuencias: el servidor registra un contexto nuevo `/prioridades`, sin cambiar las rutas de CU13, CU27 ni CU37. CU28 lee las reglas del repositorio de CU37 sin modificarlas.
 Pendiente de acordar: la aprobación formal del equipo.
+
+## D-040 · Marcar una prueba como realizada (CU19)
+Fecha: 27/11/2026 · It. 5 · Acta: 9 · Issue: #169, #171, #172
+Contexto: CU19 permite al médico marcar como realizada una prueba asociada a una cita. Las citas de CU25 pueden estar vinculadas a solicitudes de prueba, y el sistema identifica al médico mediante su rol y su identificador (D-016, D-023 y D-032).
+Decisión: solo el médico asignado a la cita puede realizar la operación. Se aceptan citas `PROGRAMADA` o `CONFIRMADA`; la cita pasa a `REALIZADA` y, si está vinculada a una solicitud `CITADA`, esta también pasa a `REALIZADA`. Si la solicitud vinculada no existe o no está `CITADA`, se rechaza la operación sin modificar la cita.
+Alternativas: permitir realizar citas en otros estados o actualizar la cita aunque la solicitud vinculada no pueda actualizarse.
+Motivo: limitar la transición a citas vigentes y evitar inconsistencias entre la cita y la solicitud.
+Consecuencias: el servidor expone `POST /citas/{id}/realizar`. Los cambios de estado se guardan mediante los repositorios existentes y quedan pendientes de ratificación formal por el equipo.
+Pendiente de acordar: la aprobación formal del equipo.

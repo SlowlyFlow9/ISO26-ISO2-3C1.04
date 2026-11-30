@@ -34,6 +34,8 @@ import cita.Cita;
 import cita.CitasRepositorioMemoria;
 import cita.CitasService;
 import cita.CitasServiceImpl;
+import cita.CitasRealizacionService;
+import cita.CitasRealizacionServiceImpl;
 import cita.CitasServidorHttp;
 import cita.EstadoCita;
 import cita.IdentidadPacienteMemoria;
@@ -230,6 +232,11 @@ public class Servidor {
                         identidadPaciente
                 );
 
+        CitasRealizacionService servicioCitasMedico =
+                new CitasRealizacionServiceImpl(
+                        citas,
+                        solicitudes
+                );
         // CU07: servicio de incidencias del paciente.
         IncidenciasPacienteService servicioIncidenciasPaciente =
                 new IncidenciasPacienteServiceImpl(
@@ -314,7 +321,8 @@ public class Servidor {
         // CU01 y CU02: rutas HTTP de citas del paciente.
         CitasServidorHttp.registrar(
                 http,
-                servicioCitas
+                servicioCitas,
+                servicioCitasMedico
         );
 
         // CU07: ruta HTTP para comunicar incidencias.
@@ -356,6 +364,7 @@ public class Servidor {
         System.out.println("/citas");
         System.out.println("/citas/{id}");
         System.out.println("/citas/{id}/confirmar");
+        System.out.println("/citas/{id}/realizar");
         System.out.println("/notificaciones");
         System.out.println("/politicas-citacion");
 
