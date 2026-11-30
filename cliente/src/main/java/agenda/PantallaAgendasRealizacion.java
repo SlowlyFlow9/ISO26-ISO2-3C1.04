@@ -204,11 +204,11 @@ public class PantallaAgendasRealizacion extends JPanel {
         return ((Number) modelo.getValueAt(fila, 0)).longValue();
     }
 
-    private void mensaje(String texto) {
+    protected void mensaje(String texto) {
         JOptionPane.showMessageDialog(this, texto);
     }
 
-    private void error(String texto) {
+    protected void error(String texto) {
         JOptionPane.showMessageDialog(
                 this,
                 texto == null ? "Error al gestionar la agenda" : texto,
