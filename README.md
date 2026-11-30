@@ -31,6 +31,17 @@ Los informes quedan en `servidor/target/site/jacoco` y `cliente/target/site/jaco
 - Cada caso de uso tiene una issue padre y dos hijas (servidor y cliente).
 - Las decisiones se registran en [DECISIONS.md](DECISIONS.md) con el siguiente número libre.
 
+## Versiones y releases
+
+- Cada módulo tiene su **propia versión** en su `pom.xml` (`servidor` y `cliente`). Toda PR de un caso de
+  uso que modifica el código de un módulo **sube el minor de la versión de ese módulo** (`0.4.0` pasa a
+  `0.5.0`). La versión que queda al fusionar es la que se anota en la tabla de iteraciones de la wiki.
+- El job `version-del-modulo` del CI avisa si una PR toca `src/main` de un módulo sin subir su versión.
+  No bloquea el merge, y en una PR de solo documentación o tests termina sin error.
+- El `pom.xml` raíz lleva la versión del proyecto, la de las releases (`v0.3.0`, `v0.14.0`, `v1.0.0`).
+  Para una release se sube con `mvn versions:set -DnewVersion=X -DgenerateBackupPoms=false` en la raíz:
+  actualiza el raíz y la referencia al padre en los módulos, y deja intactas las versiones de los módulos.
+
 ## Revisión y aprobación
 
 - Toda PR necesita el CI en verde y la aprobación de **al menos otra persona del equipo**

@@ -6,6 +6,7 @@ Closes #
 
 ## Módulo y versión
 - Módulo modificado: servidor / cliente / documentación
+- [ ] He subido el minor de la versión del módulo en su `pom.xml` (obligatorio si toco `src/main`)
 - Versión del módulo en el `pom.xml` tras esta PR:
 
 ## Validación

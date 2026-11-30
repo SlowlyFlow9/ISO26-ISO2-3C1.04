@@ -47,6 +47,11 @@ Paquetes funcionales (iguales en los dos módulos): `agenda`, `cita`, `imagen`, 
   incluyendo lo que no has podido comprobar.
 - No toques `target/` ni subas ficheros generados (`._*`, `.DS_Store`, copias de iCloud `Nombre 2.java`).
 
+## Versiones
+Cada módulo tiene su propia versión en su `pom.xml`. Si una PR modifica `src/main` de un módulo, sube el
+minor de la versión de ese módulo (por ejemplo `0.4.0` a `0.5.0`) en esa misma PR e indícalo en la plantilla.
+El `pom.xml` raíz lleva la versión del proyecto y solo cambia en las releases.
+
 ## Flujo de trabajo
 Git Flow: `feature/CUxx-servidor` y `feature/CUxx-cliente` salen de `develop`, se fusionan por PR y
 `main` solo recibe las releases (la v0.3.0 está hecha). Cada PR la aprueba al menos otra persona y

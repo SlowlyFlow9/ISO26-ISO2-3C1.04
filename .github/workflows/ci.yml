@@ -39,3 +39,34 @@ jobs:
             servidor/target/site/jacoco
             cliente/target/site/jacoco
           if-no-files-found: ignore
+
+  # Aviso (no bloquea el merge): una PR que modifica el código de un módulo debe subir
+  # el minor de la versión de ese módulo en su pom.xml. Para PR de solo documentación o tests
+  # el job termina sin error.
+  version-del-modulo:
+    name: version-del-modulo
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Comprobar la versión de cada módulo modificado
+        run: |
+          base="origin/${{ github.base_ref }}"
+          version() { sed -n '/<\/parent>/,$p' | grep -m1 '<version>' | sed -E 's/.*<version>(.*)<\/version>.*/\1/'; }
+          fallo=0
+          for modulo in servidor cliente; do
+            if git diff --name-only "$base"...HEAD | grep -q "^$modulo/src/main/"; then
+              antes=$(git show "$base:$modulo/pom.xml" | version)
+              ahora=$(version < "$modulo/pom.xml")
+              if [ "$antes" = "$ahora" ]; then
+                echo "::error::Se modifica $modulo/src/main pero la versión de $modulo sigue en $ahora. Sube el minor en $modulo/pom.xml."
+                fallo=1
+              else
+                echo "$modulo: $antes -> $ahora"
+              fi
+            fi
+          done
+          exit $fallo
