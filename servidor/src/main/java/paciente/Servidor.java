@@ -36,9 +36,12 @@ import cita.CitasService;
 import cita.CitasServiceImpl;
 import cita.CitasRealizacionService;
 import cita.CitasRealizacionServiceImpl;
+import cita.CitasIncidenciasService;
+import cita.CitasIncidenciasServiceImpl;
 import cita.CitasServidorHttp;
 import cita.EstadoCita;
 import cita.IdentidadPacienteMemoria;
+import cita.IncidenciasRepositorioMemoria;
 import cita.PoliticaCitaRepositorioMemoria;
 import cita.PoliticaCitaService;
 import cita.PoliticaCitaServiceImpl;
@@ -96,6 +99,8 @@ public class Servidor {
         // CU01 y CU02: repositorio compartido de citas.
         CitasRepositorioMemoria citas =
                 new CitasRepositorioMemoria();
+        IncidenciasRepositorioMemoria incidencias =
+                new IncidenciasRepositorioMemoria();
 
         IdentidadPacienteMemoria identidadPaciente =
                 new IdentidadPacienteMemoria();
@@ -237,6 +242,11 @@ public class Servidor {
                         citas,
                         solicitudes
                 );
+        CitasIncidenciasService servicioIncidencias =
+                new CitasIncidenciasServiceImpl(
+                        citas,
+                        incidencias
+                );
         // CU07: servicio de incidencias del paciente.
         IncidenciasPacienteService servicioIncidenciasPaciente =
                 new IncidenciasPacienteServiceImpl(
@@ -322,7 +332,8 @@ public class Servidor {
         CitasServidorHttp.registrar(
                 http,
                 servicioCitas,
-                servicioCitasMedico
+                servicioCitasMedico,
+                servicioIncidencias
         );
 
         // CU07: ruta HTTP para comunicar incidencias.
@@ -365,6 +376,7 @@ public class Servidor {
         System.out.println("/citas/{id}");
         System.out.println("/citas/{id}/confirmar");
         System.out.println("/citas/{id}/realizar");
+        System.out.println("/citas/{id}/incidencias");
         System.out.println("/notificaciones");
         System.out.println("/politicas-citacion");
 
