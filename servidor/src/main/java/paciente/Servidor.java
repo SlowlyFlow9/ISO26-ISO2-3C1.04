@@ -413,6 +413,8 @@ public class Servidor {
         System.out.println("/citas/{id}/incidencias");
         System.out.println("/notificaciones");
         System.out.println("/citas/{id}/cancelar");
+        System.out.println("/citas/huecos-libres");
+        System.out.println("/citas/{id}/cambiar");
         System.out.println("/politicas-citacion");
         System.out.println("/imagenes?solicitudId={id}");
         System.out.println("/imagenes/{id}");
