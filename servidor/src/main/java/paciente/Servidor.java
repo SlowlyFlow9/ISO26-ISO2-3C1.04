@@ -47,6 +47,13 @@ import cita.PoliticaCitaService;
 import cita.PoliticaCitaServiceImpl;
 import cita.PoliticasCitaServidorHttp;
 
+import imagen.ImagenesRepositorioMemoria;
+import imagen.ImagenesService;
+import imagen.ImagenesServiceImpl;
+import imagen.ImagenesServidorHttp;
+
+import solicitud.ListaEsperaService;
+import solicitud.ListaEsperaServiceImpl;
 // CU07: incidencias comunicadas por pacientes.
 import incidencia.IncidenciasPacienteRepositorio;
 import incidencia.IncidenciasPacienteRepositorioMemoria;
@@ -68,6 +75,7 @@ import solicitud.SolicitudesRepositorioMemoria;
 import solicitud.SolicitudesService;
 import solicitud.SolicitudesServiceImpl;
 import solicitud.SolicitudesServidorHttp;
+
 import tipoprueba.RepositorioTiposPruebaMemoria;
 import tipoprueba.TipoPrueba;
 
@@ -92,6 +100,9 @@ public class Servidor {
         SolicitudesRepositorioMemoria solicitudes =
                 new SolicitudesRepositorioMemoria();
 
+        // CU17 y CU18: repositorio compartido de imágenes.
+        ImagenesRepositorioMemoria imagenes =
+                new ImagenesRepositorioMemoria();
         ReglasPrioridadRepositorioMemoria reglasPrioridad =
                 new ReglasPrioridadRepositorioMemoria();
 
@@ -153,7 +164,6 @@ public class Servidor {
                     "Agenda de demostracion creada: ID "
                     + agendaDemo.getId());
 
-
             // CU02: paciente de demostracion.
             Paciente pacienteDemo = new Paciente();
 
@@ -199,13 +209,13 @@ public class Servidor {
 
             System.out.println(
                     "CU02 - Usuario: paciente-demo");
+
             System.out.println(
                     "CU02 - Cita de demostracion: ID "
                     + citaDemo.getId());
-
         }
 
-        // 3. Crear los servicios
+        // 3. Crear los servicios.
         PacientesService servicioPacientes =
                 new PacientesServiceImpl(pacientes);
 
@@ -213,6 +223,13 @@ public class Servidor {
                 new SolicitudesServiceImpl(
                         pacientes,
                         tipos,
+                        solicitudes
+                );
+
+        // CU17: consulta de imágenes de pruebas.
+        ImagenesService servicioImagenes =
+                new ImagenesServiceImpl(
+                        imagenes,
                         solicitudes
                 );
 
@@ -281,7 +298,6 @@ public class Servidor {
         HorarioServicioService servicioHorario =
                 new HorarioServicioServiceImpl(horario);
 
-
         // 4. Arrancar el servidor HTTP.
         HttpServer http =
                 PacientesServidorHttp.iniciar(
@@ -300,6 +316,11 @@ public class Servidor {
                 servicioListaEspera
         );
 
+        // CU17: rutas HTTP de consulta de imágenes.
+        ImagenesServidorHttp.registrar(
+                http,
+                servicioImagenes
+        );
         ReglasPrioridadServidorHttp.registrar(
                 http,
                 servicioReglasPrioridad
@@ -379,6 +400,8 @@ public class Servidor {
         System.out.println("/citas/{id}/incidencias");
         System.out.println("/notificaciones");
         System.out.println("/politicas-citacion");
+        System.out.println("/imagenes?solicitudId={id}");
+        System.out.println("/imagenes/{id}");
 
         // CU07: comunicar incidencias del paciente.
         System.out.println("/incidencias-pacientes");
