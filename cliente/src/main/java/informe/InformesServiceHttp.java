@@ -21,10 +21,23 @@ import paciente.ServicioNoDisponibleException;
 import paciente.Usuario;
 
 /**
- * CU15 - Cliente HTTP de la creacion de informes. Usa JSON (D-022) y las rutas de D-050:
- * GET /informes/pendientes y POST /informes.
+ * CU15 y CU16 - Cliente HTTP de los informes. Usa JSON (D-022) y las rutas de D-050 y D-051:
+ * GET /informes/pendientes, POST /informes, GET /informes?pacienteId= y GET /informes/{id}.
  */
 public class InformesServiceHttp implements InformesService {
+
+    //Mensajes de error de cada grupo de operaciones, para mostrarlos en la pantalla
+    private record Mensajes(String datos, String permiso, String noEncontrado) { }
+
+    private static final Mensajes CREACION = new Mensajes(
+            "Los datos del informe no son válidos.",
+            "No tienes permiso para crear informes.",
+            "No se ha encontrado la solicitud de prueba.");
+
+    private static final Mensajes CONSULTA = new Mensajes(
+            "El identificador no es válido.",
+            "No tienes permiso para consultar informes.",
+            "No se ha encontrado el paciente o el informe.");
 
     private static final Gson GSON = new GsonBuilder()
             .registerTypeAdapter(LocalDateTime.class,
@@ -56,7 +69,7 @@ public class InformesServiceHttp implements InformesService {
     @Override
     public List<SolicitudPendienteInforme> consultarPendientes(Usuario solicitante) {
         HttpResponse<String> respuesta = enviar(peticion(solicitante, RUTA + "/pendientes").GET().build());
-        comprobarRespuesta(respuesta, 200);
+        comprobarRespuesta(respuesta, 200, CREACION);
         try {
             List<SolicitudPendienteInforme> lista = GSON.fromJson(respuesta.body(),
                     new TypeToken<List<SolicitudPendienteInforme>>() { }.getType());
@@ -78,16 +91,34 @@ public class InformesServiceHttp implements InformesService {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(datos)))
                 .build());
-        comprobarRespuesta(respuesta, 201);
+        comprobarRespuesta(respuesta, 201, CREACION);
+        return leerInforme(respuesta, "La respuesta de la creación del informe no es válida");
+    }
+
+    @Override
+    public List<ResumenInforme> listarPorPaciente(Usuario solicitante, long pacienteId) {
+        comprobarId(pacienteId);
+        HttpResponse<String> respuesta = enviar(
+                peticion(solicitante, RUTA + "?pacienteId=" + pacienteId).GET().build());
+        comprobarRespuesta(respuesta, 200, CONSULTA);
         try {
-            InformePrueba informe = GSON.fromJson(respuesta.body(), InformePrueba.class);
-            if (informe == null || informe.id() <= 0) {
-                throw new IllegalStateException("Respuesta incompleta");
+            List<ResumenInforme> lista = GSON.fromJson(respuesta.body(),
+                    new TypeToken<List<ResumenInforme>>() { }.getType());
+            if (lista == null || lista.contains(null)) {
+                throw new IllegalStateException("Listado incompleto");
             }
-            return informe;
+            return List.copyOf(lista);
         } catch (RuntimeException e) {
-            throw new ServicioNoDisponibleException("La respuesta de la creación del informe no es válida", e);
+            throw new ServicioNoDisponibleException("La lista de informes recibida no es válida", e);
         }
+    }
+
+    @Override
+    public InformePrueba consultar(Usuario solicitante, long informeId) {
+        comprobarId(informeId);
+        HttpResponse<String> respuesta = enviar(peticion(solicitante, RUTA + "/" + informeId).GET().build());
+        comprobarRespuesta(respuesta, 200, CONSULTA);
+        return leerInforme(respuesta, "El informe recibido no es válido");
     }
 
     // ---- Utilidades ----
@@ -115,19 +146,35 @@ public class InformesServiceHttp implements InformesService {
         }
     }
 
-    //Traduce los codigos de error de D-050 a excepciones con un mensaje para la pantalla
-    private static void comprobarRespuesta(HttpResponse<String> respuesta, int esperado) {
+    //Los identificadores de paciente y de informe son positivos; si no, no se envia nada
+    private static void comprobarId(long id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException(CONSULTA.datos());
+        }
+    }
+
+    private static InformePrueba leerInforme(HttpResponse<String> respuesta, String mensajeError) {
+        try {
+            InformePrueba informe = GSON.fromJson(respuesta.body(), InformePrueba.class);
+            if (informe == null || informe.id() <= 0) {
+                throw new IllegalStateException("Respuesta incompleta");
+            }
+            return informe;
+        } catch (RuntimeException e) {
+            throw new ServicioNoDisponibleException(mensajeError, e);
+        }
+    }
+
+    //Traduce los codigos de error de D-050 y D-051 a excepciones con un mensaje para la pantalla
+    private static void comprobarRespuesta(HttpResponse<String> respuesta, int esperado, Mensajes mensajes) {
         int codigo = respuesta.statusCode();
         if (codigo == esperado) {
             return;
         }
         switch (codigo) {
-            case 400 -> throw new IllegalArgumentException(
-                    "Los datos del informe no son válidos.");
-            case 403 -> throw new SecurityException(
-                    "No tienes permiso para crear informes.");
-            case 404 -> throw new NoSuchElementException(
-                    "No se ha encontrado la solicitud de prueba.");
+            case 400 -> throw new IllegalArgumentException(mensajes.datos());
+            case 403 -> throw new SecurityException(mensajes.permiso());
+            case 404 -> throw new NoSuchElementException(mensajes.noEncontrado());
             case 409 -> throw new IllegalStateException(
                     "La prueba no está realizada o ya tiene un informe.");
             default -> throw new ServicioNoDisponibleException(
