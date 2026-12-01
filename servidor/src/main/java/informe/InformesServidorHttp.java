@@ -2,6 +2,7 @@ package informe;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.DateTimeException;
 import java.time.LocalDateTime;
@@ -24,9 +25,9 @@ import paciente.SinPermisoException;
 import paciente.Usuario;
 
 /**
- * CU15 - Rutas HTTP de la creacion de informes (D-050), con JSON (D-022):
- * GET /informes/pendientes y POST /informes.
- * CU16 anadira a este mismo contexto las rutas de consulta.
+ * CU15 y CU16 - Rutas HTTP de los informes, con JSON (D-022):
+ * CU15 (D-050): GET /informes/pendientes y POST /informes.
+ * CU16 (D-051): GET /informes?pacienteId={id} y GET /informes/{id}.
  */
 public final class InformesServidorHttp {
 
@@ -39,7 +40,7 @@ public final class InformesServidorHttp {
     private InformesServidorHttp() {
     }
 
-    //Registra las rutas de CU15 en un servidor HTTP existente
+    //Registra las rutas de CU15 y CU16 en un servidor HTTP existente
     public static void registrar(HttpServer servidor, InformesService servicio) {
 
         if (servidor == null || servicio == null) {
@@ -84,19 +85,58 @@ public final class InformesServidorHttp {
             return;
         }
 
-        //POST /informes
+        //POST /informes (CU15) y GET /informes?pacienteId= (CU16)
         if (ruta.equals(RUTA) || ruta.equals(RUTA + "/")) {
-            if (!metodo.equals("POST")) {
+            if (metodo.equals("POST")) {
+                String cuerpo = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                DatosCreacionInforme datos = GSON.fromJson(cuerpo, DatosCreacionInforme.class);
+                responder(exchange, 201, GSON.toJson(servicio.crear(usuario(exchange), datos)));
+                return;
+            }
+            if (metodo.equals("GET")) {
+                long pacienteId = leerPacienteId(exchange.getRequestURI().getRawQuery());
+                responder(exchange, 200, GSON.toJson(servicio.listarPorPaciente(usuario(exchange), pacienteId)));
+                return;
+            }
+            responder(exchange, 405, error("METODO_NO_PERMITIDO"));
+            return;
+        }
+
+        //GET /informes/{id} (CU16)
+        if (ruta.startsWith(RUTA + "/")) {
+            if (!metodo.equals("GET")) {
                 responder(exchange, 405, error("METODO_NO_PERMITIDO"));
                 return;
             }
-            String cuerpo = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-            DatosCreacionInforme datos = GSON.fromJson(cuerpo, DatosCreacionInforme.class);
-            responder(exchange, 201, GSON.toJson(servicio.crear(usuario(exchange), datos)));
+            long informeId = leerId(ruta.substring((RUTA + "/").length()));
+            responder(exchange, 200, GSON.toJson(servicio.consultar(usuario(exchange), informeId)));
             return;
         }
 
         responder(exchange, 404, error("NO_ENCONTRADO"));
+    }
+
+    //CU16: lee el parametro obligatorio ?pacienteId=; si falta o no es un numero produce un 400
+    static long leerPacienteId(String consulta) {
+        if (consulta != null) {
+            for (String parametro : consulta.split("&")) {
+                int igual = parametro.indexOf('=');
+                if (igual > 0 && URLDecoder.decode(parametro.substring(0, igual), StandardCharsets.UTF_8)
+                        .equals("pacienteId")) {
+                    return leerId(URLDecoder.decode(parametro.substring(igual + 1), StandardCharsets.UTF_8));
+                }
+            }
+        }
+        throw new IllegalArgumentException("Falta el paciente");
+    }
+
+    //Un identificador debe ser un numero positivo; si no, NumberFormatException o IllegalArgumentException (400)
+    private static long leerId(String texto) {
+        long id = Long.parseLong(texto.trim());
+        if (id <= 0) {
+            throw new IllegalArgumentException("El identificador debe ser positivo");
+        }
+        return id;
     }
 
     //Usuario provisional de las cabeceras X-Usuario y X-Rol (D-023); null si faltan o no son validas

@@ -47,7 +47,8 @@ class InformesServidorHttpTest {
         SolicitudesRepositorioMemoria solicitudes = new SolicitudesRepositorioMemoria();
         informes = new InformesRepositorioMemoria();
         servidor = PacientesServidorHttp.iniciar(new PacientesServiceImpl(new PacientesRepositorioMemoria()), 0);
-        InformesServidorHttp.registrar(servidor, new InformesServiceImpl(solicitudes, informes));
+        InformesServidorHttp.registrar(servidor,
+                new InformesServiceImpl(solicitudes, informes, new PacientesRepositorioMemoria()));
 
         solicitudes.guardar(new SolicitudPrueba(1, 10, 7, 3, "Dolor", "Descartar",
                 Prioridad.ORDINARIA, FECHA, EstadoSolicitud.REALIZADA));
@@ -167,9 +168,8 @@ class InformesServidorHttpTest {
     @CsvSource({
         "PUT,    /informes/pendientes, 405",
         "POST,   /informes/pendientes, 405",
-        "GET,    /informes,            405",
+        "PUT,    /informes,            405",
         "DELETE, /informes,            405",
-        "GET,    /informes/xyz,        404",
         "GET,    /informesx,           404"
     })
     @DisplayName("Un método no permitido devuelve 405 y una ruta desconocida 404")
@@ -206,6 +206,16 @@ class InformesServidorHttpTest {
 
             @Override
             public InformePrueba crear(Usuario solicitante, DatosCreacionInforme datos) {
+                throw new IllegalStateException("Fallo inesperado");
+            }
+
+            @Override
+            public List<ResumenInforme> listarPorPaciente(Usuario solicitante, long pacienteId) {
+                throw new IllegalStateException("Fallo inesperado");
+            }
+
+            @Override
+            public InformePrueba consultar(Usuario solicitante, long informeId) {
                 throw new IllegalStateException("Fallo inesperado");
             }
         });

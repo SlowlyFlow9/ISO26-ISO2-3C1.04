@@ -244,11 +244,12 @@ public class Servidor {
                         solicitudes
                 );
 
-        // CU15: creación de informes de pruebas realizadas.
+        // CU15 y CU16: creación y consulta de informes de pruebas.
         InformesService servicioInformes =
                 new InformesServiceImpl(
                         solicitudes,
-                        informes
+                        informes,
+                        pacientes
                 );
 
         ListaEsperaService servicioListaEspera =
@@ -352,7 +353,7 @@ public class Servidor {
                 servicioImagenes
         );
 
-        // CU15: rutas HTTP de creación de informes.
+        // CU15 y CU16: rutas HTTP de creación y consulta de informes.
         InformesServidorHttp.registrar(
                 http,
                 servicioInformes
@@ -445,6 +446,8 @@ public class Servidor {
         System.out.println("POST /imagenes");
         System.out.println("/informes/pendientes");
         System.out.println("POST /informes");
+        System.out.println("/informes?pacienteId={id}");
+        System.out.println("/informes/{id}");
 
         // CU07: comunicar incidencias del paciente.
         System.out.println("/incidencias-pacientes");

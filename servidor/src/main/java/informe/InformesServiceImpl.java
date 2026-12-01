@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 import paciente.ControlAcceso;
+import paciente.PacientesRepositorio;
 import paciente.Rol;
 import paciente.SinPermisoException;
 import paciente.Usuario;
@@ -14,8 +15,9 @@ import solicitud.SolicitudPrueba;
 import solicitud.SolicitudesRepositorio;
 
 /**
- * CU15 - Implementacion de la creacion de informes (D-049).
- * Lee las solicitudes sin modificarlas: crear el informe no cambia el estado de la solicitud.
+ * CU15 y CU16 - Implementacion de los informes de pruebas (D-049 y D-051).
+ * Lee las solicitudes y los pacientes sin modificarlos: crear el informe no cambia el estado
+ * de la solicitud.
  */
 public class InformesServiceImpl implements InformesService {
 
@@ -30,13 +32,19 @@ public class InformesServiceImpl implements InformesService {
 
     private final SolicitudesRepositorio solicitudes;
     private final InformesRepositorio informes;
+    private final PacientesRepositorio pacientes;
 
-    public InformesServiceImpl(SolicitudesRepositorio solicitudes, InformesRepositorio informes) {
-        if (solicitudes == null || informes == null) {
+    public InformesServiceImpl(
+            SolicitudesRepositorio solicitudes,
+            InformesRepositorio informes,
+            PacientesRepositorio pacientes) {
+
+        if (solicitudes == null || informes == null || pacientes == null) {
             throw new IllegalArgumentException("Los repositorios son obligatorios");
         }
         this.solicitudes = solicitudes;
         this.informes = informes;
+        this.pacientes = pacientes;
     }
 
     @Override
@@ -93,6 +101,47 @@ public class InformesServiceImpl implements InformesService {
                 recomendaciones,
                 solicitante.nombre(),
                 LocalDateTime.now()));
+    }
+
+    // ---- CU16 ----
+
+    @Override
+    public List<ResumenInforme> listarPorPaciente(
+            Usuario solicitante,
+            long pacienteId) throws SinPermisoException {
+
+        //1. Comprobar el rol
+        ControlAcceso.exigir(solicitante, Rol.MEDICO);
+
+        //2. El paciente debe existir (CU22); si no tiene informes la lista esta vacia
+        comprobarId(pacienteId);
+        if (pacientes.buscarPorId(pacienteId).isEmpty()) {
+            throw new NoSuchElementException("Paciente no encontrado");
+        }
+
+        //3. Del mas reciente al mas antiguo y sin los textos (D-051)
+        return informes.listarPorPaciente(pacienteId).stream()
+                .map(ResumenInforme::de)
+                .toList();
+    }
+
+    @Override
+    public InformePrueba consultar(
+            Usuario solicitante,
+            long informeId) throws SinPermisoException {
+
+        ControlAcceso.exigir(solicitante, Rol.MEDICO);
+        comprobarId(informeId);
+
+        return informes.buscarPorId(informeId)
+                .orElseThrow(() -> new NoSuchElementException("Informe no encontrado"));
+    }
+
+    //Los identificadores de paciente y de informe son positivos
+    private static void comprobarId(long id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("El identificador debe ser positivo");
+        }
     }
 
     //Texto obligatorio: no vacio y como maximo MAXIMO_CARACTERES sin contar los espacios de los extremos

@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import paciente.PacientesRepositorioMemoria;
 import paciente.Rol;
 import paciente.SinPermisoException;
 import paciente.Usuario;
@@ -54,7 +55,7 @@ class InformesServiceImplTest {
     void setUp() {
         solicitudes = new SolicitudesRepositorioMemoria();
         informes = new InformesRepositorioMemoria();
-        servicio = new InformesServiceImpl(solicitudes, informes);
+        servicio = new InformesServiceImpl(solicitudes, informes, new PacientesRepositorioMemoria());
 
         solicitudes.guardar(solicitud(1, FECHA, EstadoSolicitud.REALIZADA));
         solicitudes.guardar(solicitud(2, FECHA.minusDays(2), EstadoSolicitud.REALIZADA));
@@ -287,10 +288,15 @@ class InformesServiceImplTest {
     }
 
     @Test
-    @DisplayName("El servicio exige sus dos repositorios")
+    @DisplayName("El servicio exige sus tres repositorios")
     void repositoriosObligatorios() {
+        PacientesRepositorioMemoria pacientes = new PacientesRepositorioMemoria();
         assertAll(
-                () -> assertThrows(IllegalArgumentException.class, () -> new InformesServiceImpl(null, informes)),
-                () -> assertThrows(IllegalArgumentException.class, () -> new InformesServiceImpl(solicitudes, null)));
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> new InformesServiceImpl(null, informes, pacientes)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> new InformesServiceImpl(solicitudes, null, pacientes)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> new InformesServiceImpl(solicitudes, informes, null)));
     }
 }
