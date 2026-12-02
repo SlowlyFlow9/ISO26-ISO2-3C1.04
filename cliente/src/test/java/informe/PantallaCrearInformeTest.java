@@ -153,6 +153,16 @@ class PantallaCrearInformeTest {
             public InformePrueba crear(Usuario solicitante, DatosCreacionInforme datos) {
                 throw new UnsupportedOperationException();
             }
+
+            @Override
+            public List<ResumenInforme> listarPorPaciente(Usuario solicitante, long pacienteId) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public InformePrueba consultar(Usuario solicitante, long informeId) {
+                throw new UnsupportedOperationException();
+            }
         };
         // Ejecutar
         abrir(sinPermiso);
