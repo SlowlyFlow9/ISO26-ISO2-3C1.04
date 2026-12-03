@@ -1,4 +1,9 @@
 # Decisiones del proyecto
+
+Este fichero recoge las **decisiones del proyecto que deben poder rastrearse**, con su contexto, alternativas y consecuencias: requisitos, diseño del software, planificación y presupuesto. Cada una tiene un número `D-0xx`, y el código que aplica una decisión de diseño la cita.
+
+Los **acuerdos de funcionamiento del equipo** (reparto de casos de uso, reglas de trabajo, aprobaciones y fechas de reuniones) no están aquí: están en las [actas de la wiki](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/Acta-de-Reuniones-General), y la gestión de ramas, versiones y releases, en [Gestión de configuración](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/Gestion-de-configuracion).
+
 ## D-001 · Diversificación de requisito
 Fecha: 15/10 · It. 0 · Acta: 15/10
 Contexto: detectamos que los requisitos que utilizaban la palabra gestión quedaba muy ambigua.
@@ -397,3 +402,11 @@ Alternativas: devolver los informes completos en la lista; buscar por nombre o D
 Motivo: el resumen reduce los datos clínicos que viajan en cada consulta, y reutilizar el servicio y el contexto de CU15 evita duplicar código.
 Consecuencias: `InformesServiceImpl` recibe también el repositorio de pacientes. En el cliente se amplían el servicio HTTP y el simulado, y se añade la pantalla de consulta.
 Pendiente de acordar: la aprobación formal del equipo, si el médico puede ver solo los informes de sus pacientes y si el paciente podrá consultar los suyos.
+
+## D-052 · Publicación de los diagramas por caso de uso
+Fecha: 30/11/2026 · It. 9 · Acta: 10
+Contexto: la valoración de la profesora (punto 1.4) pide los diagramas de análisis y diseño de cada caso de uso. La wiki solo tenía los dos diagramas generales de casos de uso (cliente y servidor), hechos con Visual Paradigm, en la página de requisitos.
+Decisión: crear en la wiki la página [Diagramas por caso de uso](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/Diagramas-de-casos-de-uso), con un diagrama por cada caso de uso (actor y relaciones «extend») y, al final, los dos diagramas generales. CU01 a CU44 tienen un solo diagrama, porque en el servidor son los mismos casos de uso invocados por la aplicación cliente; CU45 a CU50 se dibujan aparte porque solo existen en el servidor. Los diagramas se escriben en Mermaid dentro de la propia wiki.
+Alternativas: dejar solo los diagramas generales; un diagrama por caso de uso en Visual Paradigm, exportado como imagen; repetir cada diagrama para el servidor y el cliente.
+Motivo: Mermaid es texto, se revisa en el historial de la wiki y se actualiza sin exportar imágenes; no repetir los diagramas evita que el cliente y el servidor se contradigan.
+Consecuencias: la página de requisitos enlaza a la nueva página en lugar de mostrar las imágenes. Si cambia un caso de uso, se actualizan su diagrama y, si procede, los generales.
