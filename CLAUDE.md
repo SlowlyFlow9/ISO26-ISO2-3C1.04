@@ -50,10 +50,12 @@ Paquetes funcionales (iguales en los dos módulos): `agenda`, `cita`, `imagen`, 
 ## Versiones
 Cada módulo tiene su propia versión en su `pom.xml`. Si una PR modifica `src/main` de un módulo, sube el
 minor de la versión de ese módulo (por ejemplo `0.4.0` a `0.5.0`) en esa misma PR e indícalo en la plantilla.
-El `pom.xml` raíz lleva la versión del proyecto y solo cambia en las releases.
+El `pom.xml` raíz lleva la versión del proyecto y solo cambia en la release final a `main` (`v1.0.0`).
+Cada iteración se cierra con una release `v0.N.0` (etiqueta y release de GitHub, sin tocar los `pom.xml`),
+que crea el coordinador o el secretario: una IA no crea etiquetas ni releases.
 
 ## Flujo de trabajo
 Git Flow: `feature/CUxx-servidor` y `feature/CUxx-cliente` salen de `develop`, se fusionan por PR y
-`main` solo recibe las releases (la v0.3.0 está hecha). Cada PR la aprueba al menos otra persona y
+`main` recibió la `v0.3.0` y ya solo recibirá la release final (`v1.0.0`). Cada PR la aprueba al menos otra persona y
 debe pasar el CI. Los cambios en `.github/`, `pom.xml`, `DECISIONS.md` y este fichero los aprueban el
 coordinador o el secretario.

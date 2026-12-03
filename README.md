@@ -38,9 +38,16 @@ Los informes quedan en `servidor/target/site/jacoco` y `cliente/target/site/jaco
   `0.5.0`). La versión que queda al fusionar es la que se anota en la tabla de iteraciones de la wiki.
 - El job `version-del-modulo` del CI avisa si una PR toca `src/main` de un módulo sin subir su versión.
   No bloquea el merge, y en una PR de solo documentación o tests termina sin error.
-- El `pom.xml` raíz lleva la versión del proyecto, la de las releases (`v0.3.0`, `v0.14.0`, `v1.0.0`).
-  Para una release se sube con `mvn versions:set -DnewVersion=X -DgenerateBackupPoms=false` en la raíz:
-  actualiza el raíz y la referencia al padre en los módulos, y deja intactas las versiones de los módulos.
+- **Release de iteración:** cada iteración se cierra con una release `v0.N.0`, donde N es el número de la
+  iteración (`v0.1.0` a `v0.9.0` ya están hechas). Es una etiqueta de Git sobre el commit de `develop` que
+  cierra la iteración y una release de GitHub con la lista de PR; no cambia ningún `pom.xml`. Se crea
+  cuando sus casos de uso están fusionados y `mvn clean verify` pasa, y la crea el coordinador o el secretario.
+- **Release final:** la entrega del 15/12/2026 es la `v1.0.0`, que pasa a `main` con una rama `release/1.0.0`
+  y una PR. Es la única que cambia el `pom.xml` raíz (ahora `0.4.0-SNAPSHOT`): se sube con
+  `mvn versions:set -DnewVersion=1.0.0 -DgenerateBackupPoms=false` en la raíz, que actualiza el raíz y la
+  referencia al padre en los módulos y deja intactas las versiones de los módulos.
+- El procedimiento completo y la tabla de releases están en
+  [Gestión de configuración](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/Gestion-de-configuracion).
 
 ## Revisión y aprobación
 
