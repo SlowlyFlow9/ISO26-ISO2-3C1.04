@@ -25,7 +25,7 @@ import paciente.SinPermisoException;
 import paciente.Usuario;
 
 /**
- * CU08: Encuestas de satisfacción por HTTP (D-056).
+ * CU08: Encuestas de satisfacción por HTTP (D-058).
  */
 
 public class EncuestasServiceHttp implements EncuestasService {
