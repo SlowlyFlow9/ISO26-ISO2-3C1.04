@@ -85,6 +85,9 @@ import solicitud.SolicitudesRepositorioMemoria;
 import solicitud.SolicitudesService;
 import solicitud.SolicitudesServiceImpl;
 import solicitud.SolicitudesServidorHttp;
+// CU09: pruebas de seguimiento del paciente.
+import solicitud.SeguimientosServiceImpl;
+import solicitud.SeguimientosServidorHttp;
 
 import tipoprueba.RepositorioTiposPruebaMemoria;
 import tipoprueba.TipoPrueba;
@@ -438,6 +441,14 @@ public class Servidor {
                 servicioEncuestas
         );
 
+        // CU09: ruta HTTP de las pruebas de seguimiento del paciente.
+        SeguimientosServidorHttp.registrar(
+                http,
+                new SeguimientosServiceImpl(
+                        solicitudes,
+                        identidadPaciente)
+        );
+
         // CU36: registrar la configuracion de politicas de citacion
         NotificacionesServidorHttp.registrar(
                 http,
@@ -485,5 +496,7 @@ public class Servidor {
         System.out.println("/incidencias-pacientes");
         //CU06: consultar historial de pruebas realizadas
         System.out.println("/historial-pruebas");
+        //CU09: consultar pruebas de seguimiento
+        System.out.println("/seguimientos");
     }
 }
