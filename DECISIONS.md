@@ -459,6 +459,88 @@ y RolesServidorHttp. CU39 podrá reutilizar el repositorio
 de roles.
 
 Pendiente de acordar: ratificación formal del equipo.
+
+## D-055 · Modelo y generación de reportes de uso (CU44)
+
+Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #241, #244, #245
+
+Contexto: CU44 permite al administrador generar reportes
+sobre la utilización del sistema durante un periodo.
+
+Decisión: se crea la entidad ReporteUso con fecha inicial,
+fecha final, número de solicitudes registradas, solicitudes
+anuladas, informes creados y desglose de actividad por días.
+
+Se reutilizan los repositorios existentes de solicitudes
+e informes. Cada operación se contabiliza según su propia
+fecha. Los límites del intervalo son inclusivos.
+Los días sin actividad no aparecen en el desglose.
+Si no existe actividad, los totales son cero.
+El reporte no contiene datos personales ni clínicos.
+(propuesta)
+
+Alternativas: almacenar reportes en un repositorio propio;
+generar reportes a partir de un registro general de auditoría.
+
+Motivo: aprovechar la información existente y evitar
+duplicar datos o introducir dependencias innecesarias.
+
+Consecuencias: los reportes se generan bajo demanda.
+Los resultados dependen de los datos disponibles en
+los repositorios en memoria.
+
+Pendiente de acordar: ratificación formal y ampliación
+de indicadores en coordinación con CU40, CU41 y CU43.
+
+
+## D-056 · Comunicación y permisos de reportes de uso (CU44)
+
+Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #241, #244, #245
+
+Contexto: el cliente necesita solicitar reportes de uso
+al servidor.
+
+Decisión: solo el Administrador del Sistema puede generar
+reportes. Se utiliza la ruta GET /reportes/uso con los
+parámetros desde y hasta en formato ISO yyyy-MM-dd.
+
+El servidor valida que ambas fechas sean obligatorias
+y que la fecha inicial no sea posterior a la final.
+Una consulta correcta devuelve HTTP 200.
+Los errores utilizan los códigos 400, 403, 404 y 405.
+
+El cliente utiliza Swing y valida el formato de las fechas.
+El servidor realiza la validación definitiva y genera
+los resultados. (propuesta)
+
+Alternativas: generar los reportes directamente en el cliente;
+utilizar una petición POST.
+
+Motivo: mantener la arquitectura HTTP/JSON y la separación
+de responsabilidades definida en D-013, D-020 y D-022.
+
+Consecuencias: se crean ReportesUsoService,
+ReportesUsoServiceImpl y ReportesUsoServidorHttp.
+
+Pendiente de acordar: ratificación formal del equipo.
+
+## D-057 · Encuesta de satisfacción del paciente (CU08)
+Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #250 (padre), #251 (servidor) y #252 (cliente) · Relacionada con D-016, D-023, D-024 y CU01, CU06 y CU19
+Contexto: CU08 permite al paciente valorar su experiencia. Hay que fijar qué se puede valorar, qué datos tiene una encuesta y cuántas veces se puede responder.
+Decisión: (1) Solo el rol Paciente responde encuestas, y solo sobre sus propias citas (D-016 y D-023). (2) Se valora una cita en estado `REALIZADA`, y cada cita admite como máximo una encuesta, que no se puede modificar. (3) La encuesta tiene una puntuación entera de 1 a 5, obligatoria, y un comentario opcional de 500 caracteres como máximo; un comentario en blanco se guarda vacío. (4) El servidor asigna el paciente, la fecha y el id. (5) Las encuestas se guardan en un repositorio en memoria (D-024), en el paquete nuevo `encuesta`. (propuesta)
+Alternativas: varias preguntas por encuesta (trato, puntualidad, instalaciones); permitir editar la encuesta; valorar cualquier cita, no solo las realizadas; una encuesta por paciente y no por cita.
+Motivo: una puntuación única es suficiente para medir la satisfacción y simplifica la interfaz; valorar solo pruebas realizadas y una vez por cita evita valoraciones de servicios no prestados y duplicados.
+Consecuencias: `EncuestasServiceImpl` reutiliza `CitasService` de CU01 para comprobar que la cita existe y es del paciente, y la lista de pendientes son las citas realizadas sin encuesta. Una cita inexistente o ajena se trata igual (no encontrada) para no revelar citas de otros pacientes.
+Pendiente de acordar: si el personal administrativo o el administrador podrán consultar las encuestas (por ejemplo, en los informes de CU43 o CU44).
+
+## D-058 · Rutas HTTP de las encuestas de satisfacción (CU08)
+Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #251 (servidor) y #252 (cliente) · Relacionada con D-022, D-023 y D-057
+Contexto: el cliente necesita listar las pruebas pendientes de valorar y enviar la encuesta por HTTP/JSON (D-022).
+Decisión: (1) Contexto `/encuestas`. (2) `GET /encuestas/pendientes` devuelve las citas realizadas del paciente sin encuesta (200). (3) `POST /encuestas` recibe `citaId`, `puntuacion` y `comentario` y devuelve la encuesta creada (201); se rechaza el cuerpo si incluye `id`, `pacienteId` o `fechaHora`. (4) Errores: 400 datos no válidos, 403 sin permiso o paciente no vinculado, 404 cita inexistente o de otro paciente, 409 cita no realizada o ya valorada, 405 método no permitido y 404 ruta desconocida. (propuesta)
+Alternativas: `POST /citas/{id}/encuesta` dentro del contexto de citas; devolver 422 para las citas no valorables.
+Motivo: un contexto propio evita tocar `CitasServidorHttp`, que es un punto habitual de conflictos, y 409 es el código que ya usa el proyecto para operaciones que chocan con el estado actual.
+Consecuencias: `Servidor.java` registra el servicio y las rutas. El cliente de CU08 consume estas dos rutas.
+
 ## D-059 · Consulta de las pruebas de seguimiento por el paciente (CU09)
 Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #255 (padre), #256 (servidor) y #257 (cliente) · Relacionada con D-016, D-022, D-023, D-030 y CU10, CU12, CU13 y CU25
 Contexto: RF09 y RF10 solo dicen que el paciente ve «sus pruebas de seguimiento» y «sus revisiones periódicas». D-030 deja a CU09 y CU10 la tarea de mostrar los seguimientos al paciente, pero no reparte el alcance entre los dos.

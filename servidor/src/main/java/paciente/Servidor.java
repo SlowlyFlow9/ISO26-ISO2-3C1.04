@@ -71,6 +71,10 @@ import incidencia.IncidenciasPacienteServidorHttp;
 import cita.HistorialPruebasService;
 import cita.HistorialPruebasServiceImpl;
 import cita.HistorialPruebasServidorHttp;
+import encuesta.EncuestasRepositorioMemoria;
+import encuesta.EncuestasService;
+import encuesta.EncuestasServiceImpl;
+import encuesta.EncuestasServidorHttp;
 
 import notificacion.Notificacion;
 import notificacion.NotificacionesRepositorioMemoria;
@@ -315,6 +319,13 @@ public class Servidor {
                 new HistorialPruebasServiceImpl(
                         servicioCitas
                 );
+        // CU08: encuestas de satisfacción del paciente.
+        EncuestasService servicioEncuestas =
+                new EncuestasServiceImpl(
+                        new EncuestasRepositorioMemoria(),
+                        identidadPaciente,
+                        servicioCitas
+                );
         NotificacionesService servicioNotificaciones =
                 new NotificacionesServiceImpl(
                         notificaciones,
@@ -359,6 +370,13 @@ public class Servidor {
                 http,
                 servicioImagenes
         );
+
+        // CU44: generación de reportes de uso.
+        reporte.ReportesUsoServidorHttp.registrar(
+                http,
+                new reporte.ReportesUsoServiceImpl(
+                        solicitudes,
+                        informes));
 
         // CU15 y CU16: rutas HTTP de creación y consulta de informes.
         InformesServidorHttp.registrar(
@@ -416,6 +434,11 @@ public class Servidor {
         HistorialPruebasServidorHttp.registrar(
                 http,
                 servicioHistorial
+        );
+        // CU08: rutas HTTP de las encuestas de satisfacción.
+        EncuestasServidorHttp.registrar(
+                http,
+                servicioEncuestas
         );
 
         // CU09: ruta HTTP de las pruebas de seguimiento del paciente.
