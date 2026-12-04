@@ -398,3 +398,64 @@ Decisión: crear en la wiki la página [Diagramas por caso de uso](https://githu
 Alternativas: dejar solo los diagramas generales; un diagrama por caso de uso en Visual Paradigm, exportado como imagen; repetir cada diagrama para el servidor y el cliente.
 Motivo: Mermaid es texto, se revisa en el historial de la wiki y se actualiza sin exportar imágenes; no repetir los diagramas evita que el cliente y el servidor se contradigan.
 Consecuencias: la página de requisitos enlaza a la nueva página en lugar de mostrar las imágenes. Si cambia un caso de uso, se actualizan su diagrama y, si procede, los generales.
+
+## D-053 · Modelo y almacenamiento de roles (CU38)
+
+Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #240, #242, #243
+
+Contexto: CU38 permite al administrador gestionar los roles del
+sistema. Actualmente los roles están definidos mediante el
+enumerado Rol.
+
+Decisión: se crea la entidad RolSistema con identificador,
+nombre, descripción, estado activo, indicador de rol básico,
+usuario y fecha de última modificación. Se permite consultar,
+crear, modificar y desactivar roles personalizados. El nombre
+es obligatorio y único, sin distinguir mayúsculas ni espacios
+sobrantes. Los nombres de roles inactivos permanecen reservados.
+Los cuatro roles básicos no se pueden modificar ni desactivar.
+El almacenamiento se realiza mediante RolesRepositorio y su
+implementación en memoria. (propuesta)
+
+Alternativas: modificar directamente el enumerado existente;
+utilizar almacenamiento persistente; eliminar físicamente roles.
+
+Motivo: mantener la compatibilidad con los casos de uso
+anteriores y separar el almacenamiento de la lógica de negocio.
+
+Consecuencias: se conserva el enumerado Rol existente.
+Los roles personalizados se almacenan en un catálogo configurable.
+Los datos se pierden al reiniciar el servidor.
+
+Pendiente de acordar: ratificación formal del equipo e integración
+del catálogo de roles con CU39 y el control de acceso.
+
+
+## D-054 · Comunicación y permisos de gestión de roles (CU38)
+
+Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #240, #242, #243
+
+Contexto: el cliente necesita comunicarse con el servicio
+de gestión de roles del servidor.
+
+Decisión: solo el Administrador del Sistema puede consultar
+y gestionar roles. Se utiliza HTTP/JSON mediante las rutas
+GET y POST /roles, y GET, PUT y DELETE /roles/{id}.
+DELETE realiza una baja lógica y devuelve 204.
+La creación devuelve 201 y las consultas y modificaciones 200.
+Los errores utilizan los códigos 400, 403, 404, 405 y 409.
+El cliente utiliza Swing y valida el formato de los datos,
+mientras que el servidor valida las reglas de negocio.
+(propuesta)
+
+Alternativas: crear rutas independientes para cada operación;
+duplicar las reglas de negocio en el cliente.
+
+Motivo: mantener la arquitectura y las convenciones del proyecto,
+siguiendo D-013, D-020, D-022 y D-023.
+
+Consecuencias: se crean RolesService, RolesServiceImpl
+y RolesServidorHttp. CU39 podrá reutilizar el repositorio
+de roles.
+
+Pendiente de acordar: ratificación formal del equipo.
