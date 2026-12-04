@@ -441,12 +441,13 @@ public class Servidor {
                 servicioEncuestas
         );
 
-        // CU09: ruta HTTP de las pruebas de seguimiento del paciente.
+        // CU09 y CU10: rutas HTTP de las pruebas de seguimiento y sus revisiones.
         SeguimientosServidorHttp.registrar(
                 http,
                 new SeguimientosServiceImpl(
                         solicitudes,
-                        identidadPaciente)
+                        identidadPaciente,
+                        servicioCitas)
         );
 
         // CU36: registrar la configuracion de politicas de citacion
@@ -498,5 +499,7 @@ public class Servidor {
         System.out.println("/historial-pruebas");
         //CU09: consultar pruebas de seguimiento
         System.out.println("/seguimientos");
+        //CU10: consultar revisiones periodicas
+        System.out.println("/seguimientos/revisiones");
     }
 }

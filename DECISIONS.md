@@ -549,3 +549,12 @@ Alternativas: mostrar también los anulados con su motivo; añadir un filtro al 
 Motivo: un seguimiento anulado ya no requiere nada del paciente y le confundiría; una ruta propia evita tocar `SolicitudesServidorHttp` y sus permisos de médico; separar la prescripción (CU09) del calendario (CU10) da a cada caso de uso un alcance claro.
 Consecuencias: `SeguimientosServiceImpl` usa `SolicitudesRepositorio.todas()` e `IdentidadPaciente`, y `Servidor.java` registra la ruta. La respuesta es la `SolicitudPrueba` completa, porque son datos del propio paciente; el cliente decide qué columnas muestra. CU10 partirá de este listado.
 Pendiente de acordar: si el paciente debe ver los seguimientos anulados.
+
+## D-060 · Revisiones periódicas del paciente (CU10)
+Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #261 (padre), #262 (servidor) y #263 (cliente) · Relacionada con D-022, D-030, D-059 y CU01, CU19 y CU25
+Contexto: D-059 deja a CU10 el calendario de cada seguimiento. Pero CU25 solo crea una cita por solicitud (la pasa a `CITADA`), así que las repeticiones siguientes de un seguimiento no tienen cita en el sistema.
+Decisión: (1) Las revisiones se calculan al consultarlas, sin entidad ni repositorio nuevos: cada seguimiento no anulado del paciente (D-059) genera tantas `RevisionPeriodica` como repeticiones. (2) La revisión 1 es la cita no cancelada de la solicitud (`Cita.solicitudId`): toma su fecha, su id y su estado (`CITADA`, o `REALIZADA` si la cita está realizada); sin cita es `PENDIENTE_CITA` y sin fecha. (3) La revisión k > 1 es `PREVISTA`, con fecha de la revisión 1 + (k − 1) × intervalo en días, semanas o meses, o sin fecha si la revisión 1 no tiene cita. (4) Ruta `GET /seguimientos/revisiones` en el mismo contexto que CU09, con 200, 403 si el usuario no es paciente o no está vinculado y 405 si el método no está permitido. (propuesta)
+Alternativas: crear una cita por cada repetición al citar el seguimiento en CU25; guardar las revisiones en un repositorio propio; tomar la fecha de prescripción como base cuando no hay cita.
+Motivo: calcular las revisiones no exige cambiar CU25 ni duplicar datos. Partir de la cita real, y no de la fecha de prescripción, evita mostrar fechas que nadie ha programado.
+Consecuencias: `SeguimientosServiceImpl` recibe también `CitasService` (CU01) y `Servidor.java` se lo pasa. Las fechas de las revisiones `PREVISTA` son orientativas y pueden cambiar si se cambia o cancela la cita de la revisión 1.
+Pendiente de acordar: si CU25 debe crear una cita por cada repetición del seguimiento.
