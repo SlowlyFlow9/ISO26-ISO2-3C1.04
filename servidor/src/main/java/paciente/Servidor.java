@@ -357,6 +357,13 @@ public class Servidor {
                 servicioImagenes
         );
 
+        // CU44: generación de reportes de uso.
+        reporte.ReportesUsoServidorHttp.registrar(
+                http,
+                new reporte.ReportesUsoServiceImpl(
+                        solicitudes,
+                        informes));
+
         // CU15 y CU16: rutas HTTP de creación y consulta de informes.
         InformesServidorHttp.registrar(
                 http,
