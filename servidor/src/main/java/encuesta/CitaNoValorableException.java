@@ -1,7 +1,7 @@
 package encuesta;
 
 /**
- * CU08: la cita no se puede valorar porque no está realizada o ya tiene encuesta (D-055).
+ * CU08: la cita no se puede valorar porque no está realizada o ya tiene encuesta (D-057).
  */
 public class CitaNoValorableException extends Exception {
 

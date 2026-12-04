@@ -21,7 +21,7 @@ import paciente.SinPermisoException;
 import paciente.Usuario;
 
 /**
- * CU08: rutas HTTP de las encuestas de satisfacción (D-056).
+ * CU08: rutas HTTP de las encuestas de satisfacción (D-058).
  *
  * GET /encuestas/pendientes: pruebas realizadas del paciente sin encuesta.
  * POST /encuestas: registra la encuesta de una cita.
