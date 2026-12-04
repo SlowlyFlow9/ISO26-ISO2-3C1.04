@@ -29,12 +29,21 @@ class PantallaPruebasSeguimientoTest {
     private boolean fallar;
     private int llamadas;
 
-    private final SeguimientosService servicio = usuario -> {
-        llamadas++;
-        if (fallar) {
-            throw new IllegalStateException("caido");
+    private final SeguimientosService servicio = new SeguimientosService() {
+
+        @Override
+        public List<SolicitudPrueba> listarMisSeguimientos(Usuario usuario) {
+            llamadas++;
+            if (fallar) {
+                throw new IllegalStateException("caido");
+            }
+            return seguimientos;
         }
-        return seguimientos;
+
+        @Override
+        public List<RevisionPeriodica> listarMisRevisiones(Usuario usuario) {
+            throw new UnsupportedOperationException();
+        }
     };
 
     @BeforeEach
