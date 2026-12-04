@@ -459,3 +459,67 @@ y RolesServidorHttp. CU39 podrá reutilizar el repositorio
 de roles.
 
 Pendiente de acordar: ratificación formal del equipo.
+
+## D-055 · Modelo y generación de reportes de uso (CU44)
+
+Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #241, #244, #245
+
+Contexto: CU44 permite al administrador generar reportes
+sobre la utilización del sistema durante un periodo.
+
+Decisión: se crea la entidad ReporteUso con fecha inicial,
+fecha final, número de solicitudes registradas, solicitudes
+anuladas, informes creados y desglose de actividad por días.
+
+Se reutilizan los repositorios existentes de solicitudes
+e informes. Cada operación se contabiliza según su propia
+fecha. Los límites del intervalo son inclusivos.
+Los días sin actividad no aparecen en el desglose.
+Si no existe actividad, los totales son cero.
+El reporte no contiene datos personales ni clínicos.
+(propuesta)
+
+Alternativas: almacenar reportes en un repositorio propio;
+generar reportes a partir de un registro general de auditoría.
+
+Motivo: aprovechar la información existente y evitar
+duplicar datos o introducir dependencias innecesarias.
+
+Consecuencias: los reportes se generan bajo demanda.
+Los resultados dependen de los datos disponibles en
+los repositorios en memoria.
+
+Pendiente de acordar: ratificación formal y ampliación
+de indicadores en coordinación con CU40, CU41 y CU43.
+
+
+## D-056 · Comunicación y permisos de reportes de uso (CU44)
+
+Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #241, #244, #245
+
+Contexto: el cliente necesita solicitar reportes de uso
+al servidor.
+
+Decisión: solo el Administrador del Sistema puede generar
+reportes. Se utiliza la ruta GET /reportes/uso con los
+parámetros desde y hasta en formato ISO yyyy-MM-dd.
+
+El servidor valida que ambas fechas sean obligatorias
+y que la fecha inicial no sea posterior a la final.
+Una consulta correcta devuelve HTTP 200.
+Los errores utilizan los códigos 400, 403, 404 y 405.
+
+El cliente utiliza Swing y valida el formato de las fechas.
+El servidor realiza la validación definitiva y genera
+los resultados. (propuesta)
+
+Alternativas: generar los reportes directamente en el cliente;
+utilizar una petición POST.
+
+Motivo: mantener la arquitectura HTTP/JSON y la separación
+de responsabilidades definida en D-013, D-020 y D-022.
+
+Consecuencias: se crean ReportesUsoService,
+ReportesUsoServiceImpl y ReportesUsoServidorHttp.
+
+Pendiente de acordar: ratificación formal del equipo.
