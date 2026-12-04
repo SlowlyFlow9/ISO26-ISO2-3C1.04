@@ -12,7 +12,7 @@ import paciente.Usuario;
 
 /**
  * CU09: Seguimientos del paciente, sin anulados y del más reciente
- * al más antiguo (D-057).
+ * al más antiguo (D-059).
  */
 
 public class SeguimientosServiceImpl implements SeguimientosService {

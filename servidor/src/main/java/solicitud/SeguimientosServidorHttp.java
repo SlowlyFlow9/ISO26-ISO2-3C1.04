@@ -18,7 +18,7 @@ import paciente.SinPermisoException;
 import paciente.Usuario;
 
 /**
- * CU09: Consulta HTTP de las pruebas de seguimiento (D-057).
+ * CU09: Consulta HTTP de las pruebas de seguimiento (D-059).
  */
 
 public final class SeguimientosServidorHttp {

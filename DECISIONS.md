@@ -459,7 +459,7 @@ y RolesServidorHttp. CU39 podrá reutilizar el repositorio
 de roles.
 
 Pendiente de acordar: ratificación formal del equipo.
-## D-057 · Consulta de las pruebas de seguimiento por el paciente (CU09)
+## D-059 · Consulta de las pruebas de seguimiento por el paciente (CU09)
 Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #255 (padre), #256 (servidor) y #257 (cliente) · Relacionada con D-016, D-022, D-023, D-030 y CU10, CU12, CU13 y CU25
 Contexto: RF09 y RF10 solo dicen que el paciente ve «sus pruebas de seguimiento» y «sus revisiones periódicas». D-030 deja a CU09 y CU10 la tarea de mostrar los seguimientos al paciente, pero no reparte el alcance entre los dos.
 Decisión: (1) CU09 muestra las prescripciones de seguimiento del paciente (qué prueba, cada cuánto, cuántas veces y en qué estado); CU10 mostrará el calendario de cada seguimiento (sus citas y las fechas de las revisiones). (2) Un seguimiento es una `SolicitudPrueba` con periodicidad (D-030); no se crea entidad ni repositorio nuevos. (3) Solo el rol Paciente consulta sus seguimientos (D-016 y D-023). (4) No se muestran los seguimientos `ANULADA`, y sí los `PENDIENTE_CITACION`, `CITADA` y `REALIZADA`. (5) El listado se ordena del más reciente al más antiguo por fecha de solicitud y, a igual fecha, por id. (6) Ruta `GET /seguimientos` (D-022), con 200, 403 si el usuario no es paciente o no está vinculado, 405 si el método no está permitido y 404 si la ruta no existe. (propuesta)
