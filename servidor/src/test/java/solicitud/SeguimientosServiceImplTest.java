@@ -10,7 +10,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import cita.CitasRepositorioMemoria;
 import cita.IdentidadPacienteMemoria;
+import cita.ServiciosCitasPrueba;
 import cita.PacienteNoVinculadoException;
 import paciente.Rol;
 import paciente.SinPermisoException;
@@ -33,7 +35,8 @@ class SeguimientosServiceImplTest {
         IdentidadPacienteMemoria identidad = new IdentidadPacienteMemoria();
         identidad.vincular("paciente1", 10L);
 
-        servicio = new SeguimientosServiceImpl(repositorio, identidad);
+        servicio = new SeguimientosServiceImpl(repositorio, identidad,
+                ServiciosCitasPrueba.citas(new CitasRepositorioMemoria(), identidad));
     }
 
     static SolicitudPrueba guardar(SolicitudesRepositorio repositorio, long pacienteId,
@@ -116,8 +119,14 @@ class SeguimientosServiceImplTest {
     void dependenciasObligatorias() {
 
         assertThrows(IllegalArgumentException.class,
-                () -> new SeguimientosServiceImpl(null, new IdentidadPacienteMemoria()));
+                () -> new SeguimientosServiceImpl(null, new IdentidadPacienteMemoria(), citas()));
         assertThrows(IllegalArgumentException.class,
-                () -> new SeguimientosServiceImpl(repositorio, null));
+                () -> new SeguimientosServiceImpl(repositorio, null, citas()));
+        assertThrows(IllegalArgumentException.class,
+                () -> new SeguimientosServiceImpl(repositorio, new IdentidadPacienteMemoria(), null));
+    }
+
+    private static cita.CitasService citas() {
+        return ServiciosCitasPrueba.citas(new CitasRepositorioMemoria(), new IdentidadPacienteMemoria());
     }
 }

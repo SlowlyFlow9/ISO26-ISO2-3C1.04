@@ -18,7 +18,8 @@ import paciente.SinPermisoException;
 import paciente.Usuario;
 
 /**
- * CU09: Consulta HTTP de las pruebas de seguimiento (D-059).
+ * CU09 y CU10: Consulta HTTP de las pruebas de seguimiento (D-059)
+ * y de sus revisiones periódicas (D-060).
  */
 
 public final class SeguimientosServidorHttp {
@@ -70,7 +71,10 @@ public final class SeguimientosServidorHttp {
 
         String ruta = exchange.getRequestURI().getPath();
 
-        if (!ruta.equals("/seguimientos")) {
+        //CU10: revisiones periódicas en la misma ruta base (D-060)
+        boolean revisiones = ruta.equals("/seguimientos/revisiones");
+
+        if (!ruta.equals("/seguimientos") && !revisiones) {
             responder(exchange, 404,
                     error("NO_ENCONTRADA", null));
             return;
@@ -85,8 +89,9 @@ public final class SeguimientosServidorHttp {
         Usuario usuario = leerUsuario(exchange);
 
         responder(exchange, 200,
-                GSON.toJson(
-                        servicio.listarMisSeguimientos(usuario)));
+                GSON.toJson(revisiones
+                        ? servicio.listarMisRevisiones(usuario)
+                        : servicio.listarMisSeguimientos(usuario)));
     }
 
     private static Usuario leerUsuario(

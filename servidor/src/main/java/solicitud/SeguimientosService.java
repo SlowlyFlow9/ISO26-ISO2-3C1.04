@@ -15,4 +15,9 @@ public interface SeguimientosService {
     List<SolicitudPrueba> listarMisSeguimientos(Usuario solicitante)
             throws SinPermisoException,
                    PacienteNoVinculadoException;
+
+    //CU10: calendario de las repeticiones de cada seguimiento (D-060)
+    List<RevisionPeriodica> listarMisRevisiones(Usuario solicitante)
+            throws SinPermisoException,
+                   PacienteNoVinculadoException;
 }
