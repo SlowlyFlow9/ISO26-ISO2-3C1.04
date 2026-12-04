@@ -226,6 +226,10 @@ public class Servidor {
                     + citaDemo.getId());
         }
 
+        // CU38: repositorio compartido de roles.
+        rol.RolesRepositorio rolesRepositorio =
+                new rol.RolesRepositorioMemoria();
+
         // 3. Crear los servicios.
         PacientesService servicioPacientes =
                 new PacientesServiceImpl(pacientes);
@@ -358,6 +362,11 @@ public class Servidor {
                 http,
                 servicioInformes
         );
+
+        // CU38: registrar la gestión de roles.
+        rol.RolesServidorHttp.registrar(
+                http,
+                new rol.RolesServiceImpl(rolesRepositorio));
 
         ReglasPrioridadServidorHttp.registrar(
                 http,
