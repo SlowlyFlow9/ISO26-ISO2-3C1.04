@@ -462,7 +462,7 @@ Pendiente de acordar: ratificación formal del equipo.
 
 ## D-055 · Modelo y generación de reportes de uso (CU44)
 
-Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #241, #244, #245
+Fecha: 03/12/2026 · It. 11 · Acta: pendiente · Issue: #241, #244, #245
 
 Contexto: CU44 permite al administrador generar reportes
 sobre la utilización del sistema durante un periodo.
@@ -495,7 +495,7 @@ de indicadores en coordinación con CU40, CU41 y CU43.
 
 ## D-056 · Comunicación y permisos de reportes de uso (CU44)
 
-Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #241, #244, #245
+Fecha: 03/12/2026 · It. 11 · Acta: pendiente · Issue: #241, #244, #245
 
 Contexto: el cliente necesita solicitar reportes de uso
 al servidor.
