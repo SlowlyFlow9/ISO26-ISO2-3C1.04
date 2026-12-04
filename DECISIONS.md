@@ -459,3 +459,21 @@ y RolesServidorHttp. CU39 podrá reutilizar el repositorio
 de roles.
 
 Pendiente de acordar: ratificación formal del equipo.
+
+## D-055 · Encuesta de satisfacción del paciente (CU08)
+Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #250 (padre), #251 (servidor) y #252 (cliente) · Relacionada con D-016, D-023, D-024 y CU01, CU06 y CU19
+Contexto: CU08 permite al paciente valorar su experiencia. Hay que fijar qué se puede valorar, qué datos tiene una encuesta y cuántas veces se puede responder.
+Decisión: (1) Solo el rol Paciente responde encuestas, y solo sobre sus propias citas (D-016 y D-023). (2) Se valora una cita en estado `REALIZADA`, y cada cita admite como máximo una encuesta, que no se puede modificar. (3) La encuesta tiene una puntuación entera de 1 a 5, obligatoria, y un comentario opcional de 500 caracteres como máximo; un comentario en blanco se guarda vacío. (4) El servidor asigna el paciente, la fecha y el id. (5) Las encuestas se guardan en un repositorio en memoria (D-024), en el paquete nuevo `encuesta`. (propuesta)
+Alternativas: varias preguntas por encuesta (trato, puntualidad, instalaciones); permitir editar la encuesta; valorar cualquier cita, no solo las realizadas; una encuesta por paciente y no por cita.
+Motivo: una puntuación única es suficiente para medir la satisfacción y simplifica la interfaz; valorar solo pruebas realizadas y una vez por cita evita valoraciones de servicios no prestados y duplicados.
+Consecuencias: `EncuestasServiceImpl` reutiliza `CitasService` de CU01 para comprobar que la cita existe y es del paciente, y la lista de pendientes son las citas realizadas sin encuesta. Una cita inexistente o ajena se trata igual (no encontrada) para no revelar citas de otros pacientes.
+Pendiente de acordar: si el personal administrativo o el administrador podrán consultar las encuestas (por ejemplo, en los informes de CU43 o CU44).
+
+## D-056 · Rutas HTTP de las encuestas de satisfacción (CU08)
+Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #251 (servidor) y #252 (cliente) · Relacionada con D-022, D-023 y D-055
+Contexto: el cliente necesita listar las pruebas pendientes de valorar y enviar la encuesta por HTTP/JSON (D-022).
+Decisión: (1) Contexto `/encuestas`. (2) `GET /encuestas/pendientes` devuelve las citas realizadas del paciente sin encuesta (200). (3) `POST /encuestas` recibe `citaId`, `puntuacion` y `comentario` y devuelve la encuesta creada (201); se rechaza el cuerpo si incluye `id`, `pacienteId` o `fechaHora`. (4) Errores: 400 datos no válidos, 403 sin permiso o paciente no vinculado, 404 cita inexistente o de otro paciente, 409 cita no realizada o ya valorada, 405 método no permitido y 404 ruta desconocida. (propuesta)
+Alternativas: `POST /citas/{id}/encuesta` dentro del contexto de citas; devolver 422 para las citas no valorables.
+Motivo: un contexto propio evita tocar `CitasServidorHttp`, que es un punto habitual de conflictos, y 409 es el código que ya usa el proyecto para operaciones que chocan con el estado actual.
+Consecuencias: `Servidor.java` registra el servicio y las rutas. El cliente de CU08 consume estas dos rutas.
+
