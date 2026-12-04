@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -181,5 +182,51 @@ class SeguimientosServiceHttpTest {
                 () -> new SeguimientosServiceHttp(" "));
         assertThrows(IllegalArgumentException.class,
                 () -> new SeguimientosServiceHttp(null));
+    }
+
+    @Test
+    void listarRevisiones() throws Exception {
+
+        responderCon(200, "[{\"solicitudId\":5,\"tipoPruebaId\":30,\"numero\":1,\"total\":2,"
+                + "\"fechaPrevista\":\"2026-12-10T09:30\",\"citaId\":8,\"estado\":\"CITADA\"},"
+                + "{\"solicitudId\":5,\"tipoPruebaId\":30,\"numero\":2,\"total\":2,"
+                + "\"estado\":\"PREVISTA\"}]");
+
+        var revisiones = servicio.listarMisRevisiones(PACIENTE);
+
+        assertEquals("/seguimientos/revisiones", rutaRecibida);
+        assertEquals("PACIENTE", rolRecibido);
+        assertEquals(List.of(
+                new RevisionPeriodica(5, 30, 1, 2, LocalDateTime.of(2026, 12, 10, 9, 30), 8L,
+                        RevisionPeriodica.Estado.CITADA),
+                new RevisionPeriodica(5, 30, 2, 2, null, null,
+                        RevisionPeriodica.Estado.PREVISTA)),
+                revisiones);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "no es json",
+            "[null]",
+            "[{\"numero\":1,\"total\":2}]",
+            "[{\"numero\":0,\"total\":2,\"estado\":\"PREVISTA\"}]",
+            "[{\"numero\":3,\"total\":2,\"estado\":\"PREVISTA\"}]"})
+    void revisionesNoValidas(String respuesta) {
+
+        responderCon(200, respuesta);
+
+        assertThrows(ServicioNoDisponibleException.class,
+                () -> servicio.listarMisRevisiones(PACIENTE));
+    }
+
+    @Test
+    void revisionesSinPermiso() {
+
+        responderCon(403, "{\"mensaje\":\"No vinculado\"}");
+
+        assertThrows(SinPermisoException.class,
+                () -> servicio.listarMisRevisiones(PACIENTE));
+        assertThrows(SinPermisoException.class,
+                () -> servicio.listarMisRevisiones(new Usuario("medico1", Rol.MEDICO)));
     }
 }

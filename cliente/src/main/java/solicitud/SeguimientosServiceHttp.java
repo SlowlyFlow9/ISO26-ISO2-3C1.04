@@ -21,7 +21,8 @@ import paciente.SinPermisoException;
 import paciente.Usuario;
 
 /**
- * CU09: Consulta HTTP de las pruebas de seguimiento (GET /seguimientos, D-059).
+ * CU09 y CU10: Consulta HTTP de las pruebas de seguimiento (GET /seguimientos, D-059)
+ * y de sus revisiones (GET /seguimientos/revisiones, D-060).
  */
 
 public class SeguimientosServiceHttp implements SeguimientosService {
@@ -59,6 +60,74 @@ public class SeguimientosServiceHttp implements SeguimientosService {
     public List<SolicitudPrueba> listarMisSeguimientos(Usuario usuario)
             throws SinPermisoException {
 
+        String cuerpo = obtener(usuario, "/seguimientos");
+
+        try {
+            List<SolicitudPrueba> seguimientos = GSON.fromJson(
+                    cuerpo, new TypeToken<List<SolicitudPrueba>>() {}.getType());
+
+            if (seguimientos == null || seguimientos.contains(null)) {
+                throw new IllegalArgumentException(
+                        "Listado de seguimientos no valido");
+            }
+
+            for (SolicitudPrueba solicitud : seguimientos) {
+
+                if (!solicitud.esSeguimiento()
+                        || solicitud.getUnidad() == null
+                        || solicitud.getNumeroRepeticiones() == null
+                        || solicitud.getEstado() == null) {
+
+                    throw new IllegalArgumentException(
+                            "Datos del seguimiento incompletos");
+                }
+            }
+
+            return seguimientos;
+
+        } catch (RuntimeException e) {
+            throw new ServicioNoDisponibleException(
+                    "La respuesta de seguimientos no es valida", e);
+        }
+    }
+
+    @Override
+    public List<RevisionPeriodica> listarMisRevisiones(Usuario usuario)
+            throws SinPermisoException {
+
+        String cuerpo = obtener(usuario, "/seguimientos/revisiones");
+
+        try {
+            List<RevisionPeriodica> revisiones = GSON.fromJson(
+                    cuerpo, new TypeToken<List<RevisionPeriodica>>() {}.getType());
+
+            if (revisiones == null || revisiones.contains(null)) {
+                throw new IllegalArgumentException(
+                        "Listado de revisiones no valido");
+            }
+
+            for (RevisionPeriodica revision : revisiones) {
+
+                if (revision.estado() == null
+                        || revision.numero() < 1
+                        || revision.numero() > revision.total()) {
+
+                    throw new IllegalArgumentException(
+                            "Datos de la revision incompletos");
+                }
+            }
+
+            return revisiones;
+
+        } catch (RuntimeException e) {
+            throw new ServicioNoDisponibleException(
+                    "La respuesta de revisiones no es valida", e);
+        }
+    }
+
+    private String obtener(Usuario usuario, String ruta)
+            throws SinPermisoException {
+
         if (usuario == null
                 || usuario.nombre() == null
                 || usuario.nombre().isBlank()
@@ -69,7 +138,7 @@ public class SeguimientosServiceHttp implements SeguimientosService {
         }
 
         HttpRequest peticion = HttpRequest.newBuilder()
-                .uri(URI.create(urlBase + "/seguimientos"))
+                .uri(URI.create(urlBase + ruta))
                 .timeout(Duration.ofSeconds(10))
                 .header("Accept", "application/json")
                 .header("X-Usuario", usuario.nombre())
@@ -102,34 +171,7 @@ public class SeguimientosServiceHttp implements SeguimientosService {
                     "Error del servidor: " + respuesta.statusCode());
         }
 
-        try {
-            List<SolicitudPrueba> seguimientos = GSON.fromJson(
-                    respuesta.body(),
-                    new TypeToken<List<SolicitudPrueba>>() {}.getType());
-
-            if (seguimientos == null || seguimientos.contains(null)) {
-                throw new IllegalArgumentException(
-                        "Listado de seguimientos no valido");
-            }
-
-            for (SolicitudPrueba solicitud : seguimientos) {
-
-                if (!solicitud.esSeguimiento()
-                        || solicitud.getUnidad() == null
-                        || solicitud.getNumeroRepeticiones() == null
-                        || solicitud.getEstado() == null) {
-
-                    throw new IllegalArgumentException(
-                            "Datos del seguimiento incompletos");
-                }
-            }
-
-            return seguimientos;
-
-        } catch (RuntimeException e) {
-            throw new ServicioNoDisponibleException(
-                    "La respuesta de seguimientos no es valida", e);
-        }
+        return respuesta.body();
     }
 
     private static String mensajeError(String cuerpo) {
