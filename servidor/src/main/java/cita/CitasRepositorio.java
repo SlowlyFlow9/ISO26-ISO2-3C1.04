@@ -16,4 +16,7 @@ public interface CitasRepositorio {
 
     // CU30: todas las citas vinculadas al hueco, incluidas las históricas.
     List<Cita> listarPorHueco(long huecoId);
+
+    // CU31: citas vinculadas a una solicitud, incluidas las canceladas.
+    List<Cita> listarPorSolicitud(long solicitudId);
 }

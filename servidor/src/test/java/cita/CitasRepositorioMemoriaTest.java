@@ -204,6 +204,32 @@ class CitasRepositorioMemoriaTest {
     }
 
     @Test
+    @DisplayName("Listar por solicitud devuelve solo las citas vinculadas")
+    void listarPorSolicitud() {
+
+        Cita primera = cita(10L);
+        primera.setSolicitudId(21L);
+        repositorio.guardar(primera);
+
+        Cita segunda = cita(11L);
+        segunda.setSolicitudId(21L);
+        repositorio.guardar(segunda);
+
+        Cita distinta = cita(10L);
+        distinta.setSolicitudId(22L);
+        repositorio.guardar(distinta);
+
+        Cita sinSolicitud = cita(10L);
+        repositorio.guardar(sinSolicitud);
+
+        var resultado = repositorio.listarPorSolicitud(21L);
+
+        assertEquals(2, resultado.size());
+        assertTrue(resultado.stream()
+                .allMatch(cita -> cita.getSolicitudId() == 21L));
+    }
+
+    @Test
     @DisplayName("La copia de una cita conserva el hueco y la solicitud")
     void copiaConservaHuecoYSolicitud() {
 
