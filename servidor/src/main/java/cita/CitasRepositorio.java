@@ -13,4 +13,7 @@ public interface CitasRepositorio {
 
     // CU25: la cita PROGRAMADA o CONFIRMADA que ocupa un hueco, si la hay
     Optional<Cita> buscarActivaPorHueco(long huecoId);
+
+    // CU30: todas las citas vinculadas al hueco, incluidas las históricas.
+    List<Cita> listarPorHueco(long huecoId);
 }

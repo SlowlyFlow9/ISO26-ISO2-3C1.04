@@ -57,6 +57,8 @@ import informe.InformesRepositorioMemoria;
 import informe.InformesService;
 import informe.InformesServiceImpl;
 import informe.InformesServidorHttp;
+import reporte.OcupacionAgendasServiceImpl;
+import reporte.OcupacionAgendasServidorHttp;
 
 import solicitud.ListaEsperaService;
 import solicitud.ListaEsperaServiceImpl;
@@ -384,6 +386,12 @@ public class Servidor {
                 new reporte.ReportesUsoServiceImpl(
                         solicitudes,
                         informes));
+
+        // CU30: informes de ocupación de agendas (D-062).
+        OcupacionAgendasServidorHttp.registrar(
+                http,
+                new OcupacionAgendasServiceImpl(
+                        agendas, huecos, citas));
 
         // CU15 y CU16: rutas HTTP de creación y consulta de informes.
         InformesServidorHttp.registrar(

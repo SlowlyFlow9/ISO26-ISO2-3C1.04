@@ -57,4 +57,12 @@ public class CitasRepositorioMemoria
                                         == EstadoCita.CONFIRMADA)
                 .findFirst();
     }
+
+    @Override
+    public synchronized List<Cita> listarPorHueco(long huecoId) {
+        return citas.values().stream()
+                .filter(cita -> cita.getHuecoId() != null
+                        && cita.getHuecoId() == huecoId)
+                .toList();
+    }
 }

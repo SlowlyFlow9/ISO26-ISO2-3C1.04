@@ -188,6 +188,22 @@ class CitasRepositorioMemoriaTest {
     }
 
     @Test
+    @DisplayName("Listar por hueco incluye citas de cualquier estado")
+    void listarPorHuecoIncluyeCitasHistoricas() {
+
+        citaEnHueco(5L, EstadoCita.PROGRAMADA);
+        citaEnHueco(5L, EstadoCita.REALIZADA);
+        citaEnHueco(6L, EstadoCita.CONFIRMADA);
+        citaEnHueco(null, EstadoCita.PROGRAMADA);
+
+        var resultado = repositorio.listarPorHueco(5L);
+
+        assertEquals(2, resultado.size());
+        assertTrue(resultado.stream()
+                .allMatch(cita -> cita.getHuecoId() == 5L));
+    }
+
+    @Test
     @DisplayName("La copia de una cita conserva el hueco y la solicitud")
     void copiaConservaHuecoYSolicitud() {
 
