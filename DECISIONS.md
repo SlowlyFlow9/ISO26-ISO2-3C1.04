@@ -558,3 +558,12 @@ Alternativas: crear una cita por cada repetición al citar el seguimiento en CU2
 Motivo: calcular las revisiones no exige cambiar CU25 ni duplicar datos. Partir de la cita real, y no de la fecha de prescripción, evita mostrar fechas que nadie ha programado.
 Consecuencias: `SeguimientosServiceImpl` recibe también `CitasService` (CU01) y `Servidor.java` se lo pasa. Las fechas de las revisiones `PREVISTA` son orientativas y pueden cambiar si se cambia o cancela la cita de la revisión 1.
 Pendiente de acordar: si CU25 debe crear una cita por cada repetición del seguimiento.
+
+## D-061 · Consulta de estadísticas de solicitudes del médico (CU21)
+Fecha: 05/12/2026 · It. 11 · Acta: pendiente · Issue: #266 (padre), #267 (servidor) y #268 (cliente) · Relacionada con D-013, D-016, D-022, D-023, D-024 y D-048
+Contexto: RF21 permite al médico consultar estadísticas de sus solicitudes. Es necesario definir qué solicitudes se cuentan, cómo se filtran y qué datos devuelve la consulta.
+Decisión: (1) Solo el rol Médico puede consultar estadísticas y debe identificarse mediante su `medicoId` (D-016 y D-023). (2) Se cuentan exclusivamente las solicitudes cuyo `medicoId` coincide con el del solicitante; se incluyen todos los estados, también `ANULADA`. (3) Se agrupa por estado, identificador del tipo de prueba y prioridad, y se devuelve también el total. (4) El filtro de fechas de solicitud es opcional; si se utiliza, deben indicarse `desde` y `hasta` en formato ISO `yyyy-MM-dd`, con ambos límites inclusivos. (5) Se usa `GET /estadisticas/solicitudes` mediante HTTP/JSON. La respuesta contiene únicamente agregados, sin datos personales ni clínicos. Errores: 400 datos no válidos, 403 sin permiso, 404 ruta inexistente y 405 método no permitido. (propuesta)
+Alternativas: permitir consultar solicitudes de cualquier médico; excluir las anuladas; exigir siempre un intervalo de fechas; añadir filtros individuales por estado, tipo o prioridad.
+Motivo: limitar los resultados a las solicitudes propias del médico protege el alcance de la consulta. Los agregados permiten mostrar las dimensiones requeridas sin exponer información personal o clínica.
+Consecuencias: se crean `EstadisticasSolicitudesService`, `EstadisticasSolicitudesServiceImpl` y `EstadisticasSolicitudesServidorHttp`. El servidor genera las estadísticas a partir de `SolicitudesRepositorio` y registra la ruta en `Servidor.java`.
+Pendiente de acordar: ratificación formal del equipo.

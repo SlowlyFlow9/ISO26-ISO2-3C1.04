@@ -85,6 +85,8 @@ import solicitud.SolicitudesRepositorioMemoria;
 import solicitud.SolicitudesService;
 import solicitud.SolicitudesServiceImpl;
 import solicitud.SolicitudesServidorHttp;
+import solicitud.EstadisticasSolicitudesServiceImpl;
+import solicitud.EstadisticasSolicitudesServidorHttp;
 // CU09: pruebas de seguimiento del paciente.
 import solicitud.SeguimientosServiceImpl;
 import solicitud.SeguimientosServidorHttp;
@@ -359,6 +361,11 @@ public class Servidor {
                 http,
                 servicioSolicitudes
         );
+
+        // CU21: consulta de estadísticas propias del médico.
+        EstadisticasSolicitudesServidorHttp.registrar(
+                http,
+                new EstadisticasSolicitudesServiceImpl(solicitudes));
 
         SolicitudesServidorHttp.registrarListaEspera(
                 http,
