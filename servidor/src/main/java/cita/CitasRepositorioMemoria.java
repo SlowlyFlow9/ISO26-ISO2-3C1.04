@@ -65,4 +65,12 @@ public class CitasRepositorioMemoria
                         && cita.getHuecoId() == huecoId)
                 .toList();
     }
+
+    @Override
+    public synchronized List<Cita> listarPorSolicitud(long solicitudId) {
+        return citas.values().stream()
+                .filter(cita -> cita.getSolicitudId() != null
+                        && cita.getSolicitudId() == solicitudId)
+                .toList();
+    }
 }

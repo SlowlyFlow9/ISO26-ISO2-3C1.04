@@ -59,6 +59,8 @@ import informe.InformesServiceImpl;
 import informe.InformesServidorHttp;
 import reporte.OcupacionAgendasServiceImpl;
 import reporte.OcupacionAgendasServidorHttp;
+import reporte.TiemposEsperaServiceImpl;
+import reporte.TiemposEsperaServidorHttp;
 
 import solicitud.ListaEsperaService;
 import solicitud.ListaEsperaServiceImpl;
@@ -392,6 +394,12 @@ public class Servidor {
                 http,
                 new OcupacionAgendasServiceImpl(
                         agendas, huecos, citas));
+
+        // CU31: informes de tiempos de espera (D-063).
+        TiemposEsperaServidorHttp.registrar(
+                http,
+                new TiemposEsperaServiceImpl(
+                        solicitudes, citas));
 
         // CU15 y CU16: rutas HTTP de creación y consulta de informes.
         InformesServidorHttp.registrar(
