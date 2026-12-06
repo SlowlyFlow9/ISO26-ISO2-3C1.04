@@ -584,3 +584,12 @@ Alternativas: filtrar por fecha de cita en vez de fecha de solicitud; incluir so
 Motivo: filtrar por fecha de solicitud permite analizar la espera de la cohorte recibida en el periodo. Separar las esperas pendientes de las cerradas evita mezclar medidas con distinto punto final, y agrupar por tipo y prioridad facilita el análisis sin exponer información personal.
 Consecuencias: `TiemposEsperaServiceImpl` consulta `SolicitudesRepositorio` y las citas vinculadas a cada solicitud; se añade `listarPorSolicitud` al repositorio de citas. El endpoint y el cliente usan el mismo contrato agregado.
 Pendiente de ratificación formal del equipo.
+
+## D-064 · Auditoría de accesos a datos clínicos (CU41)
+Fecha: 06/12/2026 · It. 12 · Acta: pendiente · Issue: #281 (padre), #282 (servidor) y #283 (cliente) · Relacionada con D-016, D-017, D-022, D-023 y D-024
+Contexto: CU41 permite al Administrador revisar los accesos a datos clínicos. D-017 registra modificaciones, pero no define la auditoría de consultas ni los datos que debe conservar cada evento.
+Decisión: (1) Se registran las consultas permitidas y denegadas a los recursos clínicos existentes. (2) El evento contiene usuario, rol declarado, fecha/hora del servidor, operación, tipo e identificador técnico del recurso y resultado; no contiene el contenido clínico ni los parámetros de consulta. (3) Solo el rol Administrador puede consultar el historial. (4) Los eventos se conservan en memoria conforme a D-024 y se pierden al reiniciar el servidor. (5) La identidad sigue siendo provisional y declarada por las cabeceras, conforme a D-023, hasta la integración con autenticación real.
+Alternativas: registrar solo modificaciones; guardar datos clínicos en el evento; persistir los registros en una base de datos.
+Motivo: separar auditoría de lecturas (CU41) de auditoría de modificaciones (CU40/D-017), minimizar los datos almacenados y mantener la arquitectura actual en memoria.
+Consecuencias: se registran las respuestas 2xx y 403 de las rutas clínicas; el acceso al propio historial queda excluido para evitar autorregistro. Esta solución no proporciona evidencia resistente a manipulación mientras la identidad y el almacenamiento sigan siendo provisionales.
+Pendiente de ratificación formal del equipo.
