@@ -7,6 +7,10 @@ import java.time.LocalTime;
 
 import com.sun.net.httpserver.HttpServer;
 
+import auditoria.AccesosAuditoriaRepositorioMemoria;
+import auditoria.AuditoriaAccesosService;
+import auditoria.AuditoriaAccesosServiceImpl;
+import auditoria.AuditoriaAccesosServidorHttp;
 import agenda.AgendaMedica;
 import agenda.AgendasRepositorioMemoria;
 import agenda.AgendasServiceImpl;
@@ -136,6 +140,8 @@ public class Servidor {
                 new CitasRepositorioMemoria();
         IncidenciasRepositorioMemoria incidencias =
                 new IncidenciasRepositorioMemoria();
+        AccesosAuditoriaRepositorioMemoria accesosAuditoria =
+                new AccesosAuditoriaRepositorioMemoria();
 
         IdentidadPacienteMemoria identidadPaciente =
                 new IdentidadPacienteMemoria();
@@ -312,6 +318,8 @@ public class Servidor {
                         citas,
                         incidencias
                 );
+        AuditoriaAccesosService servicioAuditoria =
+                new AuditoriaAccesosServiceImpl(accesosAuditoria);
         // CU07: servicio de incidencias del paciente.
         IncidenciasPacienteService servicioIncidenciasPaciente =
                 new IncidenciasPacienteServiceImpl(
@@ -357,7 +365,8 @@ public class Servidor {
         HttpServer http =
                 PacientesServidorHttp.iniciar(
                         servicioPacientes,
-                        puerto
+                        puerto,
+                        servicioAuditoria
                 );
 
         // Rutas HTTP de solicitudes.
@@ -463,6 +472,10 @@ public class Servidor {
                 http,
                 servicioEncuestas
         );
+        AuditoriaAccesosServidorHttp.registrar(
+                http,
+                servicioAuditoria
+        );
 
         // CU09 y CU10: rutas HTTP de las pruebas de seguimiento y sus revisiones.
         SeguimientosServidorHttp.registrar(
@@ -515,6 +528,7 @@ public class Servidor {
         System.out.println("POST /informes");
         System.out.println("/informes?pacienteId={id}");
         System.out.println("/informes/{id}");
+        System.out.println("/auditoria/accesos");
 
         // CU07: comunicar incidencias del paciente.
         System.out.println("/incidencias-pacientes");
