@@ -593,3 +593,12 @@ Alternativas: registrar solo modificaciones; guardar datos clínicos en el event
 Motivo: separar auditoría de lecturas (CU41) de auditoría de modificaciones (CU40/D-017), minimizar los datos almacenados y mantener la arquitectura actual en memoria.
 Consecuencias: se registran las respuestas 2xx y 403 de las rutas clínicas; el acceso al propio historial queda excluido para evitar autorregistro. Esta solución no proporciona evidencia resistente a manipulación mientras la identidad y el almacenamiento sigan siendo provisionales.
 Pendiente de ratificación formal del equipo.
+
+## D-065 · Catálogo de configuración de sistemas hospitalarios (CU42)
+Fecha: 07/12/2026 · It. 12 · Acta: pendiente · Issue: #286 (padre), #287 (servidor) y #288 (cliente) · Relacionada con D-016, D-022 y D-024
+Contexto: CU42 permite al Administrador configurar otros sistemas hospitalarios, pero el alcance no define qué datos se conservan ni si se realizan conexiones externas.
+Decisión: (1) Se administra un catálogo de sistemas hospitalarios con identificador, nombre, tipo, URL y estado activo/inactivo. (2) Solo el Administrador puede consultar, crear y modificar configuraciones. Las nuevas configuraciones se crean activas; la modificación permite cambiar los datos y el estado. (3) La URL debe ser absoluta, usar HTTP o HTTPS y no incluir credenciales, parámetros de consulta ni fragmentos. (4) El catálogo se conserva en memoria conforme a D-024 y se pierde al reiniciar el servidor. (5) Esta iteración no establece conexiones con los sistemas externos ni almacena secretos. (propuesta)
+Alternativas: configurar credenciales o parámetros de conexión; probar o establecer conexiones con los sistemas; persistir el catálogo en una base de datos.
+Motivo: limitar el caso de uso a la configuración administrativa sin introducir integración real ni secretos antes de definir protocolos y seguridad.
+Consecuencias: se expone el catálogo mediante `/sistemas-hospitalarios`; el cliente solo administra sus metadatos y estado.
+Pendiente de ratificación formal del equipo.

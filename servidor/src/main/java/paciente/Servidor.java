@@ -11,6 +11,9 @@ import auditoria.AccesosAuditoriaRepositorioMemoria;
 import auditoria.AuditoriaAccesosService;
 import auditoria.AuditoriaAccesosServiceImpl;
 import auditoria.AuditoriaAccesosServidorHttp;
+import integracion.SistemasHospitalariosRepositorioMemoria;
+import integracion.SistemasHospitalariosServiceImpl;
+import integracion.SistemasHospitalariosServidorHttp;
 import agenda.AgendaMedica;
 import agenda.AgendasRepositorioMemoria;
 import agenda.AgendasServiceImpl;
@@ -249,6 +252,10 @@ public class Servidor {
         rol.RolesRepositorio rolesRepositorio =
                 new rol.RolesRepositorioMemoria();
 
+        // CU42: catálogo en memoria de sistemas hospitalarios.
+        SistemasHospitalariosRepositorioMemoria sistemasHospitalarios =
+                new SistemasHospitalariosRepositorioMemoria();
+
         // 3. Crear los servicios.
         PacientesService servicioPacientes =
                 new PacientesServiceImpl(pacientes);
@@ -421,6 +428,12 @@ public class Servidor {
                 http,
                 new rol.RolesServiceImpl(rolesRepositorio));
 
+        // CU42: gestión del catálogo de sistemas hospitalarios.
+        SistemasHospitalariosServidorHttp.registrar(
+                http,
+                new SistemasHospitalariosServiceImpl(
+                        sistemasHospitalarios));
+
         ReglasPrioridadServidorHttp.registrar(
                 http,
                 servicioReglasPrioridad
@@ -529,6 +542,7 @@ public class Servidor {
         System.out.println("/informes?pacienteId={id}");
         System.out.println("/informes/{id}");
         System.out.println("/auditoria/accesos");
+        System.out.println("/sistemas-hospitalarios");
 
         // CU07: comunicar incidencias del paciente.
         System.out.println("/incidencias-pacientes");
