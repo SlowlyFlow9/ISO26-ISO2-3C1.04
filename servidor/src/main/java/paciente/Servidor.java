@@ -428,6 +428,13 @@ public class Servidor {
                 http,
                 new rol.RolesServiceImpl(rolesRepositorio));
 
+        // CU39: gestión de permisos de los roles de CU38.
+        permiso.PermisosServidorHttp.registrar(
+                http,
+                new permiso.PermisosServiceImpl(
+                        rolesRepositorio,
+                        new permiso.PermisosRepositorioMemoria()));
+
         // CU42: gestión del catálogo de sistemas hospitalarios.
         SistemasHospitalariosServidorHttp.registrar(
                 http,
@@ -543,6 +550,9 @@ public class Servidor {
         System.out.println("/informes/{id}");
         System.out.println("/auditoria/accesos");
         System.out.println("/sistemas-hospitalarios");
+        System.out.println("/permisos");
+        System.out.println("/permisos/roles/{id}");
+        System.out.println("/permisos/roles/{id}/historial");
 
         // CU07: comunicar incidencias del paciente.
         System.out.println("/incidencias-pacientes");
