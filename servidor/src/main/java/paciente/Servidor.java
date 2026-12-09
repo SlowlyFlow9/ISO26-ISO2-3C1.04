@@ -411,6 +411,11 @@ public class Servidor {
                 new OcupacionAgendasServiceImpl(
                         agendas, huecos, citas));
 
+       // CU32: informes de cancelaciones de citas.
+       reporte.CancelacionesServidorHttp.registrar(
+                http, 
+                new reporte.CancelacionesServiceImpl(citas));
+
         // CU31: informes de tiempos de espera (D-063).
         TiemposEsperaServidorHttp.registrar(
                 http,
@@ -562,5 +567,6 @@ public class Servidor {
         System.out.println("/seguimientos");
         //CU10: consultar revisiones periodicas
         System.out.println("/seguimientos/revisiones");
+        System.out.println("/reportes/cancelaciones");
     }
 }
