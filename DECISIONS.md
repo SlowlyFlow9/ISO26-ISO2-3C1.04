@@ -602,3 +602,11 @@ Alternativas: configurar credenciales o parámetros de conexión; probar o estab
 Motivo: limitar el caso de uso a la configuración administrativa sin introducir integración real ni secretos antes de definir protocolos y seguridad.
 Consecuencias: se expone el catálogo mediante `/sistemas-hospitalarios`; el cliente solo administra sus metadatos y estado.
 Pendiente de ratificación formal del equipo.
+## D-066 · Gestión de permisos de los roles (CU39)
+Fecha: 09/12/2026 · It. 12 · Acta: pendiente · Issue: CU39 (padre, servidor y cliente) · Relacionada con D-016, D-017, D-023 y D-053
+Contexto: D-016 dejó para la It. 12 el control basado en permisos, y CU38 (D-053) ya gestiona los roles. Falta definir qué es un permiso y cómo se asigna a un rol.
+Decisión: (1) Los permisos son un catálogo fijo (`Permiso`) con una entrada por operación protegida. (2) Se asignan a los roles de CU38 sustituyendo su conjunto completo; la lista vacía los retira todos. (3) Solo se modifican roles personalizados y activos; los cuatro roles básicos tienen permisos fijos. (4) Cada cambio se guarda en un historial con los permisos anteriores, los nuevos, quién y cuándo (D-017). (5) Solo el Administrador puede gestionarlos. (6) Rutas: `GET /permisos`, `GET` y `PUT /permisos/roles/{rolId}` y `GET /permisos/roles/{rolId}/historial`, con errores 400, 403, 404, 405 y 409. (propuesta)
+Alternativas: crear permisos desde la aplicación; asignarlos de uno en uno; aplicarlos ya en todos los servicios.
+Motivo: un catálogo fijo garantiza que cada permiso corresponde a una operación real, y proteger los roles básicos mantiene los casos de uso ya implementados.
+Consecuencias: `ControlAcceso` sigue comprobando el rol en el resto de servicios; los datos se guardan en memoria (D-024).
+Pendiente de acordar: la ratificación del equipo y cuándo aplicar los permisos en el resto de servicios.
