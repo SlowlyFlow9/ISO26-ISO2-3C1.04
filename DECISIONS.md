@@ -602,3 +602,18 @@ Alternativas: configurar credenciales o parámetros de conexión; probar o estab
 Motivo: limitar el caso de uso a la configuración administrativa sin introducir integración real ni secretos antes de definir protocolos y seguridad.
 Consecuencias: se expone el catálogo mediante `/sistemas-hospitalarios`; el cliente solo administra sus metadatos y estado.
 Pendiente de ratificación formal del equipo.
+
+## D-067 · Generación de informes de cancelaciones de citas (CU32)
+Fecha: 09/12/2026 · It. 11 · Acta: pendiente · Issue: #291 (padre), #292 (servidor) y #293 (cliente) · Relacionada con D-013, D-016, D-022, D-023, D-024 y D-032
+
+Contexto: RF32 requiere generar informes de cancelaciones de citas, pero no especifica el criterio temporal ni los datos del informe. La entidad Cita almacena la fecha programada y su estado, pero no la fecha efectiva de cancelación.
+
+Decisión: (1) Se contabilizan únicamente las citas en estado CANCELADA cuya fecha programada pertenece al intervalo seleccionado, incluyendo ambos límites. (2) El informe devuelve el total de cancelaciones y su desglose por días, ordenado cronológicamente. (3) Los periodos sin cancelaciones devuelven un total de cero y una lista vacía. (4) Solo el rol Personal Administrativo puede generar el informe. (5) Se utiliza GET /reportes/cancelaciones con los parámetros desde y hasta en formato ISO yyyy-MM-dd. (6) No se modifican las citas existentes ni se incluyen datos personales. (propuesta)
+
+Alternativas: almacenar la fecha efectiva de cancelación o crear un repositorio específico de cancelaciones.
+
+Motivo: reutilizar el modelo y repositorio existentes sin modificar la lógica de cancelación de otros casos de uso.
+
+Consecuencias: se amplía CitasRepositorio con una operación de consulta general y se incorpora un servicio de generación de informes mediante HTTP/JSON.
+
+Pendiente de ratificación formal del equipo.
