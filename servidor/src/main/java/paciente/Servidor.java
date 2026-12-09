@@ -413,6 +413,11 @@ public class Servidor {
                 new OcupacionAgendasServiceImpl(
                         agendas, huecos, citas));
 
+       // CU32: informes de cancelaciones de citas.
+       reporte.CancelacionesServidorHttp.registrar(
+                http, 
+                new reporte.CancelacionesServiceImpl(citas));
+
         // CU31: informes de tiempos de espera (D-063).
         TiemposEsperaServidorHttp.registrar(
                 http,
@@ -436,6 +441,13 @@ public class Servidor {
         rol.RolesServidorHttp.registrar(
                 http,
                 new rol.RolesServiceImpl(rolesRepositorio));
+
+        // CU39: gestión de permisos de los roles de CU38.
+        permiso.PermisosServidorHttp.registrar(
+                http,
+                new permiso.PermisosServiceImpl(
+                        rolesRepositorio,
+                        new permiso.PermisosRepositorioMemoria()));
 
         // CU42: gestión del catálogo de sistemas hospitalarios.
         SistemasHospitalariosServidorHttp.registrar(
@@ -552,6 +564,9 @@ public class Servidor {
         System.out.println("/informes/{id}");
         System.out.println("/auditoria/accesos");
         System.out.println("/sistemas-hospitalarios");
+        System.out.println("/permisos");
+        System.out.println("/permisos/roles/{id}");
+        System.out.println("/permisos/roles/{id}/historial");
 
         // CU07: comunicar incidencias del paciente.
         System.out.println("/incidencias-pacientes");
@@ -562,5 +577,6 @@ public class Servidor {
         //CU10: consultar revisiones periodicas
         System.out.println("/seguimientos/revisiones");
         System.out.println("/estadisticas/globales");
+        System.out.println("/reportes/cancelaciones");
     }
 }
