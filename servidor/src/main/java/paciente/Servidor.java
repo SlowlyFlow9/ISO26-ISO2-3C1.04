@@ -11,6 +11,10 @@ import auditoria.AccesosAuditoriaRepositorioMemoria;
 import auditoria.AuditoriaAccesosService;
 import auditoria.AuditoriaAccesosServiceImpl;
 import auditoria.AuditoriaAccesosServidorHttp;
+import auditoria.ActividadesRepositorioMemoria;
+import auditoria.AuditoriaActividadesService;
+import auditoria.AuditoriaActividadesServiceImpl;
+import auditoria.AuditoriaActividadesServidorHttp;
 import integracion.SistemasHospitalariosRepositorioMemoria;
 import integracion.SistemasHospitalariosServiceImpl;
 import integracion.SistemasHospitalariosServidorHttp;
@@ -327,6 +331,10 @@ public class Servidor {
                 );
         AuditoriaAccesosService servicioAuditoria =
                 new AuditoriaAccesosServiceImpl(accesosAuditoria);
+        // CU40: auditoría de las actividades de los usuarios.
+        AuditoriaActividadesService servicioActividades =
+                new AuditoriaActividadesServiceImpl(
+                        new ActividadesRepositorioMemoria());
         // CU07: servicio de incidencias del paciente.
         IncidenciasPacienteService servicioIncidenciasPaciente =
                 new IncidenciasPacienteServiceImpl(
@@ -373,7 +381,8 @@ public class Servidor {
                 PacientesServidorHttp.iniciar(
                         servicioPacientes,
                         puerto,
-                        servicioAuditoria
+                        servicioAuditoria,
+                        servicioActividades
                 );
 
         // Rutas HTTP de solicitudes.
@@ -502,6 +511,12 @@ public class Servidor {
                 servicioAuditoria
         );
 
+        // CU40: consulta de las actividades de los usuarios.
+        AuditoriaActividadesServidorHttp.registrar(
+                http,
+                servicioActividades
+        );
+
         // CU09 y CU10: rutas HTTP de las pruebas de seguimiento y sus revisiones.
         SeguimientosServidorHttp.registrar(
                 http,
@@ -554,6 +569,7 @@ public class Servidor {
         System.out.println("/informes?pacienteId={id}");
         System.out.println("/informes/{id}");
         System.out.println("/auditoria/accesos");
+        System.out.println("/auditoria/actividades");
         System.out.println("/sistemas-hospitalarios");
         System.out.println("/permisos");
         System.out.println("/permisos/roles/{id}");

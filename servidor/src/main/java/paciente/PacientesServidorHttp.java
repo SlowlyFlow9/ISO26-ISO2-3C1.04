@@ -10,6 +10,7 @@ import com.google.gson.JsonSyntaxException;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import auditoria.AuditoriaAccesosService;
+import auditoria.AuditoriaActividadesService;
 import auditoria.ServidorHttpAuditable;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -40,13 +41,22 @@ public class PacientesServidorHttp {
             PacientesService servicio,
             int puerto,
             AuditoriaAccesosService auditoria) throws IOException {
+        return iniciar(servicio, puerto, auditoria, null);
+    }
+
+    // CU40: arranca además con la auditoría de las actividades de los usuarios (D-067).
+    public static HttpServer iniciar(
+            PacientesService servicio,
+            int puerto,
+            AuditoriaAccesosService auditoria,
+            AuditoriaActividadesService actividades) throws IOException {
         HttpServer base = HttpServer.create(
                 new InetSocketAddress(
                         InetAddress.getLoopbackAddress(), puerto),
                 0);
-        HttpServer servidor = auditoria == null
+        HttpServer servidor = auditoria == null && actividades == null
                 ? base
-                : new ServidorHttpAuditable(base, auditoria);
+                : new ServidorHttpAuditable(base, auditoria, actividades);
         servidor.createContext("/", exchange -> {
             try {
                 atender(servicio, exchange);

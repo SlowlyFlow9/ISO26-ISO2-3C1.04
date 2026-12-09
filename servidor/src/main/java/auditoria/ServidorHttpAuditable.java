@@ -29,16 +29,28 @@ public final class ServidorHttpAuditable extends HttpServer {
 
     private final HttpServer servidor;
     private final AuditoriaAccesosService auditoria;
+    // CU40: auditoría de las actividades de los usuarios (D-067); puede ser null.
+    private final AuditoriaActividadesService actividades;
 
     public ServidorHttpAuditable(
             HttpServer servidor,
             AuditoriaAccesosService auditoria) {
-        if (servidor == null || auditoria == null) {
+        this(servidor, auditoria, null);
+    }
+
+    // CU40: añade además el registro de las actividades que modifican datos.
+    // Hace falta al menos una de las dos auditorías.
+    public ServidorHttpAuditable(
+            HttpServer servidor,
+            AuditoriaAccesosService auditoria,
+            AuditoriaActividadesService actividades) {
+        if (servidor == null || auditoria == null && actividades == null) {
             throw new IllegalArgumentException(
                     "El servidor y la auditoría son obligatorios");
         }
         this.servidor = servidor;
         this.auditoria = auditoria;
+        this.actividades = actividades;
     }
 
     @Override
@@ -101,9 +113,14 @@ public final class ServidorHttpAuditable extends HttpServer {
     }
 
     private void agregarFiltro(HttpContext contexto) {
-        if (RUTAS_CLINICAS.contains(contexto.getPath())) {
+        if (auditoria != null && RUTAS_CLINICAS.contains(contexto.getPath())) {
             contexto.getFilters().add(
                     new FiltroAuditoriaAccesos(auditoria));
+        }
+        // CU40: las modificaciones se registran en todas las rutas (D-067).
+        if (actividades != null) {
+            contexto.getFilters().add(
+                    new FiltroAuditoriaActividades(actividades));
         }
     }
 }
