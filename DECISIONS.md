@@ -644,9 +644,18 @@ Consecuencias: la integración utiliza HTTP local, limita el tamaño de los mens
 
 Pendiente de ratificación formal del equipo.
 
+## D-069 · Validación de la identidad operativa con el Sistema SSO (CU45)
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #317 (padre) y #318 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
+Contexto: RF45 pide validar la identidad operativa a través del Sistema SSO. No se dispone de un SSO hospitalario real ni de su protocolo, y hasta ahora el rol lo declara el cliente (D-023).
+Decisión: (1) Integración de prueba por HTTP/JSON con un SSO local; solo se admite `http://127.0.0.1`. (2) Se usa el primer sistema activo de tipo `SSO` del catálogo de CU42. (3) `POST /sso/validar` recibe `X-Usuario`, `X-Rol` y `Authorization: Bearer <token>`; el servidor consulta `GET {url}/identidad` con ese token, y el SSO responde `usuario` y `rol`. (4) La identidad es válida solo si usuario y rol coinciden exactamente con los declarados. Cualquier rol puede validar la suya. (5) El token no se guarda ni se devuelve, y no se siguen redirecciones. (6) Errores: 400 sin token o mal formado, 401 token rechazado, 403 sin usuario o identidad distinta, 404 ruta inexistente, 405 método no permitido, 502 SSO sin respuesta válida y 503 sin SSO utilizable. (propuesta)
+Alternativas: exigir el token del SSO en todas las rutas; usar un protocolo estándar (OpenID Connect o SAML); dejar elegir el sistema SSO en la petición.
+Motivo: cumple el caso de uso reutilizando el catálogo de CU42 y la forma de integrar de CU48, sin dependencias nuevas ni tocar las rutas del resto del equipo.
+Consecuencias: el resto de rutas siguen confiando en el rol declarado, así que la limitación de D-023 se mantiene. Una conexión real requerirá HTTPS y acordar el protocolo.
+Pendiente de acordar: si las demás rutas deben exigir una identidad validada por el SSO.
+
 ## D-070 · Generación automática de necesidades de citas periódicas (CU50)
 
-Fecha: 10/12/2026 · It. 14 · Acta: pendiente · Issue: pendiente (padre y servidor)
+Fecha: 10/12/2026 · It. 14 · Acta: pendiente · Issue: #320 (padre) y #321 (servidor)
 
 Contexto: RF50 exige que el temporizador genere necesidades de citas periódicas, pero no define cuándo se debe generar una nueva necesidad ni cómo evitar repeticiones.
 
@@ -659,11 +668,11 @@ Motivo: reutilizar `SolicitudPrueba` y `CitasRepositorio` permite que el tempori
 Consecuencias: se incorpora `NecesidadesCitasService` en el servidor y el temporizador invoca su generación con la fecha/hora actual.
 
 Pendiente de ratificación formal del equipo.
-## D-069 · Validación de la identidad operativa con el Sistema SSO (CU45)
-Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #317 (padre) y #318 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
-Contexto: RF45 pide validar la identidad operativa a través del Sistema SSO. No se dispone de un SSO hospitalario real ni de su protocolo, y hasta ahora el rol lo declara el cliente (D-023).
-Decisión: (1) Integración de prueba por HTTP/JSON con un SSO local; solo se admite `http://127.0.0.1`. (2) Se usa el primer sistema activo de tipo `SSO` del catálogo de CU42. (3) `POST /sso/validar` recibe `X-Usuario`, `X-Rol` y `Authorization: Bearer <token>`; el servidor consulta `GET {url}/identidad` con ese token, y el SSO responde `usuario` y `rol`. (4) La identidad es válida solo si usuario y rol coinciden exactamente con los declarados. Cualquier rol puede validar la suya. (5) El token no se guarda ni se devuelve, y no se siguen redirecciones. (6) Errores: 400 sin token o mal formado, 401 token rechazado, 403 sin usuario o identidad distinta, 404 ruta inexistente, 405 método no permitido, 502 SSO sin respuesta válida y 503 sin SSO utilizable. (propuesta)
-Alternativas: exigir el token del SSO en todas las rutas; usar un protocolo estándar (OpenID Connect o SAML); dejar elegir el sistema SSO en la petición.
-Motivo: cumple el caso de uso reutilizando el catálogo de CU42 y la forma de integrar de CU48, sin dependencias nuevas ni tocar las rutas del resto del equipo.
-Consecuencias: el resto de rutas siguen confiando en el rol declarado, así que la limitación de D-023 se mantiene. Una conexión real requerirá HTTPS y acordar el protocolo.
-Pendiente de acordar: si las demás rutas deben exigir una identidad validada por el SSO.
+
+## D-071 · Versiones -SNAPSHOT en develop y releases por main
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-003
+Contexto: la profesora ha revisado el versionado. Las releases de iteración eran etiquetas sobre `develop` (salvo la `v0.3.0`, `main` no había recibido ninguna), los módulos tenían versiones cerradas en `develop` y el `pom.xml` raíz seguía en `0.4.0-SNAPSHOT`.
+Decisión: (1) Cada módulo conserva su propia versión y en `develop` las tres versiones (raíz y módulos) llevan `-SNAPSHOT`. (2) Las versiones suben una vez por iteración, no en cada PR. (3) Cada iteración se cierra desde la It13 con una release por `main`: rama `release/0.N.0`, raíz a `0.N.0`, módulos sin `-SNAPSHOT`, PR a `main`, etiqueta `v0.N.0` en `main`, release de GitHub con las versiones de servidor y cliente, y PR de vuelta a `develop`. (4) Después, en una rama `chore/`, `develop` pasa a `0.(N+1).0-SNAPSHOT` y cada módulo a su siguiente `-SNAPSHOT`. (5) No se ponen más etiquetas en `develop`; las existentes se conservan como marcas de iteración, no como releases.
+Alternativas: seguir subiendo el minor en cada PR añadiendo `-SNAPSHOT`; borrar las etiquetas antiguas.
+Motivo: una versión por iteración distingue el desarrollo (`-SNAPSHOT`) de lo publicado y evita que dos PR fusionadas a la vez compartan versión.
+Consecuencias: el job `version-del-modulo` del CI pasa a comprobar el `-SNAPSHOT` en `develop` y su ausencia en `main`; cambian la plantilla de PR, el `README` y `CLAUDE.md`. Las PR abiertas que suben una versión deben quitar ese cambio. Se parte de raíz `0.13.0-SNAPSHOT`, servidor `0.21.0-SNAPSHOT` y cliente `0.20.0-SNAPSHOT`.

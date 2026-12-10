@@ -33,20 +33,23 @@ Los informes quedan en `servidor/target/site/jacoco` y `cliente/target/site/jaco
 
 ## Versiones y releases
 
-- Cada módulo tiene su **propia versión** en su `pom.xml` (`servidor` y `cliente`). Toda PR de un caso de
-  uso que modifica el código de un módulo **sube el minor de la versión de ese módulo** (`0.4.0` pasa a
-  `0.5.0`). La versión que queda al fusionar es la que se anota en la tabla de iteraciones de la wiki.
-- El job `version-del-modulo` del CI avisa si una PR toca `src/main` de un módulo sin subir su versión.
-  No bloquea el merge, y en una PR de solo documentación o tests termina sin error.
-- **Release de iteración:** cada iteración se cierra con una release `v0.N.0`, donde N es el número de la
-  iteración (`v0.1.0` a `v0.9.0` ya están hechas). Es una etiqueta de Git sobre el commit de `develop` que
-  cierra la iteración y una release de GitHub con la lista de PR; no cambia ningún `pom.xml`. Se crea
-  cuando sus casos de uso están fusionados y `mvn clean verify` pasa, y la crea el coordinador o el secretario.
-- **Release final:** la entrega del 15/12/2026 es la `v1.0.0`, que pasa a `main` con una rama `release/1.0.0`
-  y una PR. Es la única que cambia el `pom.xml` raíz (ahora `0.4.0-SNAPSHOT`): se sube con
-  `mvn versions:set -DnewVersion=1.0.0 -DgenerateBackupPoms=false` en la raíz, que actualiza el raíz y la
-  referencia al padre en los módulos y deja intactas las versiones de los módulos.
-- El procedimiento completo y la tabla de releases están en
+- El `pom.xml` raíz lleva la versión del proyecto (`0.N.0`, con N el número de iteración) y cada módulo
+  (`servidor` y `cliente`) la suya.
+- En `develop` las tres versiones llevan `-SNAPSHOT`. Las PR de casos de uso **no cambian las versiones**:
+  suben una vez por iteración. El job `version-del-modulo` del CI avisa si no se cumple.
+- **Release de iteración**, al cerrar cada iteración:
+  1. Rama `release/0.N.0` desde `develop`.
+  2. `mvn versions:set -DnewVersion=0.N.0 -DgenerateBackupPoms=false` en la raíz y quitar `-SNAPSHOT` a
+     mano a las versiones de los dos módulos.
+  3. PR a `main`, etiqueta `v0.N.0` sobre `main` y release de GitHub, indicando en la descripción las
+     versiones de `servidor` y `cliente`.
+  4. PR de vuelta a `develop`.
+  5. En una rama `chore/` con su PR, `develop` pasa a `0.(N+1).0-SNAPSHOT` y cada módulo a su siguiente
+     versión `-SNAPSHOT`.
+- La entrega del 15/12/2026 es la `v1.0.0` y sigue el mismo procedimiento.
+- Las etiquetas `v0.1.0` a `v0.12.0` (salvo `v0.3.0`, que pasó por `main`) están sobre `develop`: son marcas
+  de iteración, no releases. No se ponen más etiquetas en `develop`.
+- El procedimiento completo y la tabla de versiones están en
   [Gestión de configuración](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/Gestion-de-configuracion).
 
 ## Revisión y aprobación
