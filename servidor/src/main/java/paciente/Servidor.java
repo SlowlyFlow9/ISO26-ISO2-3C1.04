@@ -458,6 +458,15 @@ public class Servidor {
                         rolesRepositorio,
                         new permiso.PermisosRepositorioMemoria()));
 
+        // CU48: intercambio de estudios e imágenes con el RIS.
+        integracion.IntercambioRisServidorHttp.registrar(
+                http,
+                new integracion.IntercambioRisService(
+                        sistemasHospitalarios,
+                        solicitudes,
+                        imagenes,
+                        new integracion.RisClienteHttp()));
+
         // CU42: gestión del catálogo de sistemas hospitalarios.
         SistemasHospitalariosServidorHttp.registrar(
                 http,

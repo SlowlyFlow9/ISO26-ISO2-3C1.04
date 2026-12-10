@@ -626,3 +626,19 @@ Motivo: reutilizar el modelo y repositorio existentes sin modificar la lógica d
 Consecuencias: se amplía CitasRepositorio con una operación de consulta general y se incorpora un servicio de generación de informes mediante HTTP/JSON.
 
 Pendiente de ratificación formal del equipo.
+
+## D-068 · Intercambio de estudios e imágenes con el sistema RIS (CU48)
+
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #314, #315 · Relacionada con D-013, D-016, D-022, D-023, D-024, D-043, D-044 y D-065.
+
+Contexto: RF48 requiere intercambiar estudios e imágenes con el sistema RIS. No se dispone de un sistema RIS hospitalario real ni de un protocolo de integración específico.
+
+Decisión: (1) Se utiliza una integración de prueba mediante HTTP/JSON con un RIS local. (2) Se reutiliza el catálogo de sistemas hospitalarios de CU42 y las solicitudes e imágenes existentes. (3) Se permite enviar estudios y recibir imágenes asociadas a solicitudes existentes. (4) Se comprueba la correspondencia entre estudio, paciente, tipo de prueba y solicitud. (5) Se reutiliza la validación de imágenes PNG y JPEG. (6) Se evita importar nuevamente imágenes idénticas. (7) Solo el Administrador puede iniciar el intercambio. (8) Se exponen las rutas POST /ris/enviar y POST /ris/recibir. El contrato de prueba externo utiliza PUT y GET /estudios/{solicitudId}. (propuesta)
+
+Alternativas: conexión directa con un RIS hospitalario, utilización de un protocolo específico de integración o almacenamiento independiente de los estudios recibidos.
+
+Motivo: comprobar el intercambio de datos y la gestión de errores reutilizando la arquitectura del proyecto, sin acceder a sistemas hospitalarios reales.
+
+Consecuencias: la integración utiliza HTTP local, limita el tamaño de los mensajes a 40 MiB y conserva las imágenes recibidas en el repositorio existente en memoria. Una conexión real requerirá acordar el protocolo y los mecanismos de autenticación y seguridad.
+
+Pendiente de ratificación formal del equipo.
