@@ -651,3 +651,11 @@ Alternativas: exigir el token del SSO en todas las rutas; usar un protocolo est�
 Motivo: cumple el caso de uso reutilizando el catálogo de CU42 y la forma de integrar de CU48, sin dependencias nuevas ni tocar las rutas del resto del equipo.
 Consecuencias: el resto de rutas siguen confiando en el rol declarado, así que la limitación de D-023 se mantiene. Una conexión real requerirá HTTPS y acordar el protocolo.
 Pendiente de acordar: si las demás rutas deben exigir una identidad validada por el SSO.
+
+## D-071 · Versiones -SNAPSHOT en develop y releases por main
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-003
+Contexto: la profesora ha revisado el versionado. Las releases de iteración eran etiquetas sobre `develop` (salvo la `v0.3.0`, `main` no había recibido ninguna), los módulos tenían versiones cerradas en `develop` y el `pom.xml` raíz seguía en `0.4.0-SNAPSHOT`.
+Decisión: (1) Cada módulo conserva su propia versión y en `develop` las tres versiones (raíz y módulos) llevan `-SNAPSHOT`. (2) Las versiones suben una vez por iteración, no en cada PR. (3) Cada iteración se cierra desde la It13 con una release por `main`: rama `release/0.N.0`, raíz a `0.N.0`, módulos sin `-SNAPSHOT`, PR a `main`, etiqueta `v0.N.0` en `main`, release de GitHub con las versiones de servidor y cliente, y PR de vuelta a `develop`. (4) Después, en una rama `chore/`, `develop` pasa a `0.(N+1).0-SNAPSHOT` y cada módulo a su siguiente `-SNAPSHOT`. (5) No se ponen más etiquetas en `develop`; las existentes se conservan como marcas de iteración, no como releases.
+Alternativas: seguir subiendo el minor en cada PR añadiendo `-SNAPSHOT`; borrar las etiquetas antiguas.
+Motivo: una versión por iteración distingue el desarrollo (`-SNAPSHOT`) de lo publicado y evita que dos PR fusionadas a la vez compartan versión.
+Consecuencias: el job `version-del-modulo` del CI pasa a comprobar el `-SNAPSHOT` en `develop` y su ausencia en `main`; cambian la plantilla de PR, el `README` y `CLAUDE.md`. Las PR abiertas que suben una versión deben quitar ese cambio. Se parte de raíz `0.13.0-SNAPSHOT`, servidor `0.21.0-SNAPSHOT` y cliente `0.20.0-SNAPSHOT`.

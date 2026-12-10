@@ -6,8 +6,8 @@ Closes #
 
 ## Módulo y versión
 - Módulo modificado: servidor / cliente / documentación
-- [ ] He subido el minor de la versión del módulo en su `pom.xml` (obligatorio si toco `src/main`)
-- Versión del módulo en el `pom.xml` tras esta PR:
+- [ ] No cambio las versiones de los `pom.xml` (solo se cambian en las PR de release y `chore/` de versiones)
+- Versión `-SNAPSHOT` del módulo en la que entra el cambio:
 
 ## Validación
 - `mvn clean verify`: tests ... sin fallos; cobertura de líneas ... %
