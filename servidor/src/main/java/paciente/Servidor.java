@@ -467,6 +467,13 @@ public class Servidor {
                         imagenes,
                         new integracion.RisClienteHttp()));
 
+        // CU45: validación de la identidad operativa con el SSO.
+        integracion.IdentidadSsoServidorHttp.registrar(
+                http,
+                new integracion.IdentidadSsoService(
+                        sistemasHospitalarios,
+                        new integracion.SsoClienteHttp()));
+
         // CU42: gestión del catálogo de sistemas hospitalarios.
         SistemasHospitalariosServidorHttp.registrar(
                 http,
@@ -589,6 +596,7 @@ public class Servidor {
         System.out.println("/auditoria/accesos");
         System.out.println("/auditoria/actividades");
         System.out.println("/sistemas-hospitalarios");
+        System.out.println("POST /sso/validar");
         System.out.println("/permisos");
         System.out.println("/permisos/roles/{id}");
         System.out.println("/permisos/roles/{id}/historial");
