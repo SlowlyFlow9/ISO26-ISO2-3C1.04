@@ -68,7 +68,6 @@ public class NecesidadesCitasServiceImpl implements NecesidadesCitasService {
                     .filter(s -> seguimiento.getId()
                             == (s.getSolicitudOrigenId() == null
                                     ? -1L : s.getSolicitudOrigenId()))
-                    .filter(s -> s.getEstado() != EstadoSolicitud.ANULADA)
                     .sorted(Comparator.comparing(SolicitudPrueba::getId))
                     .toList();
 

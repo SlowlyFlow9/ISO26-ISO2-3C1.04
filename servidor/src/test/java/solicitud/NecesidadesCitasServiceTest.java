@@ -109,6 +109,29 @@ class NecesidadesCitasServiceTest {
     }
 
     @Test
+    void noRecreaUnaNecesidadAnulada() {
+        SolicitudPrueba seguimiento = seguimiento(
+                EstadoSolicitud.REALIZADA,
+                1,
+                UnidadPeriodicidad.MESES,
+                3);
+        cita(seguimiento.getId(),
+                LocalDateTime.of(2026, 10, 10, 9, 0),
+                EstadoCita.REALIZADA);
+
+        LocalDateTime ahora = LocalDateTime.of(2026, 12, 10, 9, 0);
+        List<NecesidadCitaPeriodica> necesidades =
+                servicio.generarNecesidadesCitas(ahora);
+        assertEquals(1, necesidades.size());
+
+        SolicitudPrueba generada = solicitudes.buscarPorId(
+                necesidades.get(0).solicitudGeneradaId()).orElseThrow();
+        solicitudes.guardar(generada.conEstado(EstadoSolicitud.ANULADA));
+
+        assertTrue(servicio.generarNecesidadesCitas(ahora).isEmpty());
+    }
+
+    @Test
     void noGeneraSinCitaInicialNiParaSeguimientosAnulados() {
         SolicitudPrueba pendiente = seguimiento(
                 EstadoSolicitud.PENDIENTE_CITACION,
