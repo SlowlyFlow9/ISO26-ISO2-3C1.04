@@ -667,3 +667,12 @@ Decisión: (1) Se utiliza una integración de prueba mediante HTTP/JSON con un s
 Alternativas: realizar una integración bidireccional; utilizar un protocolo hospitalario específico; almacenar los pacientes externos en un repositorio independiente.
 Motivo: reutilizar el modelo de pacientes y el catálogo de sistemas hospitalarios permite comprobar la sincronización sin duplicar información ni introducir dependencias de sistemas hospitalarios reales. La identificación mediante DNI o NIE facilita la correspondencia entre registros.
 Consecuencias: se incorpora un servicio de sincronización en el paquete `integracion` que reutiliza los repositorios y validaciones de pacientes existentes. Se registra la ruta en `Servidor.java`. No se modifica el módulo cliente. Una integración real requerirá acordar el protocolo de comunicación, la identificación de pacientes y los mecanismos de autenticación y seguridad.
+
+## D-074 · Intercambio de informes clínicos con la HCE (CU46)
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #324 (padre) y #325 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
+Contexto: RF46 requiere intercambiar informes clínicos con la Historia Clínica Electrónica (HCE), pero no se dispone de una HCE real ni se especifica un protocolo de integración.
+Decisión: (1) Se utiliza una integración de prueba mediante HTTP/JSON con una HCE configurada en el catálogo de sistemas hospitalarios de CU42; solo se admiten direcciones de 127.0.0.1. (2) Se selecciona una HCE activa de tipo HCE; si hay varias, se elige la de menor identificador. (3) Solo el rol Administrador puede iniciar el intercambio (D-016). (4) Se pueden enviar informes de prueba existentes mediante POST /hce/informes/{informeId}/enviar y consultar los informes remotos de un paciente mediante GET /hce/pacientes/{pacienteId}/informes. (5) Los informes recibidos se devuelven sin persistir y se valida que correspondan al paciente solicitado. (propuesta)
+Alternativas: integrar una HCE real; guardar localmente los informes recibidos; permitir elegir la HCE en cada petición.
+Motivo: permite probar el intercambio reutilizando los informes existentes y el catálogo de CU42, sin depender de un sistema hospitalario real ni duplicar datos clínicos.
+Consecuencias: una integración real requerirá acordar el protocolo, la autenticación y la seguridad de la comunicación.
+Pendiente de acordar: la ratificación del equipo y el contrato para conectar con una HCE real.
