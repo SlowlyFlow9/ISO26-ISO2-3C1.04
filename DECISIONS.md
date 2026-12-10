@@ -665,3 +665,11 @@ Alternativas: registrar también las lecturas; guardar los datos modificados; re
 Motivo: un filtro común registra todas las modificaciones sin tocar los servicios, y no guardar el contenido evita duplicar datos clínicos.
 Consecuencias: la identidad sigue siendo la declarada en las cabeceras (D-023), así que el registro no es una prueba fiable frente a un cliente malicioso. Los datos se pierden al reiniciar el servidor.
 Pendiente de acordar: la ratificación del equipo y si se registran también las peticiones rechazadas con otros errores (400, 404 y 409).
+## D-073 · Generación de recordatorios automáticos (CU49)
+Fecha: 10/12/2026 · It. 14 · Acta: pendiente · Issue: CU49 (padre y servidor) · Relacionada con D-024, D-047 y D-070
+Contexto: RF49 pide que el temporizador genere recordatorios automáticos, pero no dice de qué, cuándo ni cómo llegan al paciente. D-047 (CU05) dejó pendiente el origen de las notificaciones.
+Decisión: (1) El temporizador genera un recordatorio para cada cita `PROGRAMADA` o `CONFIRMADA` que empieza en las próximas 24 horas; las canceladas, realizadas o pasadas no lo reciben. (2) El recordatorio es una notificación de CU05 para el paciente de la cita, con su fecha y hora y sin datos clínicos. (3) Cada cita recibe como máximo un recordatorio; las citas avisadas se guardan en memoria (D-024). (4) El temporizador se ejecuta al arrancar el servidor y después cada hora, como el de CU50 (D-070). (5) Solo tiene parte de servidor y no tiene ruta HTTP: el paciente lo ve con `GET /notificaciones`. (propuesta)
+Alternativas: avisar por correo o SMS; enviar varios recordatorios por cita; crear una entidad de recordatorio aparte.
+Motivo: reutilizar las notificaciones de CU05 hace que el paciente vea los recordatorios sin cambiar el cliente, y resuelve el origen de las notificaciones pendiente en D-047.
+Consecuencias: al reiniciar el servidor se pierde el registro de citas avisadas, así que una cita próxima podría recibir un segundo recordatorio. El aviso por correo o SMS queda fuera del alcance.
+Pendiente de acordar: la ratificación del equipo y si la antelación de 24 horas es la adecuada.
