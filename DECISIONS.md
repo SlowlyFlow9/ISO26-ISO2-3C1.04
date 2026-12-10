@@ -642,3 +642,12 @@ Motivo: comprobar el intercambio de datos y la gestión de errores reutilizando 
 Consecuencias: la integración utiliza HTTP local, limita el tamaño de los mensajes a 40 MiB y conserva las imágenes recibidas en el repositorio existente en memoria. Una conexión real requerirá acordar el protocolo y los mecanismos de autenticación y seguridad.
 
 Pendiente de ratificación formal del equipo.
+
+## D-069 · Validación de la identidad operativa con el Sistema SSO (CU45)
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #317 (padre) y #318 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
+Contexto: RF45 pide validar la identidad operativa a través del Sistema SSO. No se dispone de un SSO hospitalario real ni de su protocolo, y hasta ahora el rol lo declara el cliente (D-023).
+Decisión: (1) Integración de prueba por HTTP/JSON con un SSO local; solo se admite `http://127.0.0.1`. (2) Se usa el primer sistema activo de tipo `SSO` del catálogo de CU42. (3) `POST /sso/validar` recibe `X-Usuario`, `X-Rol` y `Authorization: Bearer <token>`; el servidor consulta `GET {url}/identidad` con ese token, y el SSO responde `usuario` y `rol`. (4) La identidad es válida solo si usuario y rol coinciden exactamente con los declarados. Cualquier rol puede validar la suya. (5) El token no se guarda ni se devuelve, y no se siguen redirecciones. (6) Errores: 400 sin token o mal formado, 401 token rechazado, 403 sin usuario o identidad distinta, 404 ruta inexistente, 405 método no permitido, 502 SSO sin respuesta válida y 503 sin SSO utilizable. (propuesta)
+Alternativas: exigir el token del SSO en todas las rutas; usar un protocolo estándar (OpenID Connect o SAML); dejar elegir el sistema SSO en la petición.
+Motivo: cumple el caso de uso reutilizando el catálogo de CU42 y la forma de integrar de CU48, sin dependencias nuevas ni tocar las rutas del resto del equipo.
+Consecuencias: el resto de rutas siguen confiando en el rol declarado, así que la limitación de D-023 se mantiene. Una conexión real requerirá HTTPS y acordar el protocolo.
+Pendiente de acordar: si las demás rutas deben exigir una identidad validada por el SSO.
