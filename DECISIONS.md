@@ -657,3 +657,11 @@ Decisión: (1) Cada módulo conserva su propia versión y en `develop` las tres 
 Alternativas: seguir subiendo el minor en cada PR añadiendo `-SNAPSHOT`; borrar las etiquetas antiguas.
 Motivo: una versión por iteración distingue el desarrollo (`-SNAPSHOT`) de lo publicado y evita que dos PR fusionadas a la vez compartan versión.
 Consecuencias: el job `version-del-modulo` del CI pasa a comprobar el `-SNAPSHOT` en `develop` y su ausencia en `main`; cambian la plantilla de PR, el `README` y `CLAUDE.md`. Las PR abiertas que suben una versión deben quitar ese cambio. Se parte de raíz `0.13.0-SNAPSHOT`, servidor `0.21.0-SNAPSHOT` y cliente `0.20.0-SNAPSHOT`.
+## D-072 · Auditoría de las actividades de los usuarios (CU40)
+Fecha: 10/12/2026 · It. 12 · Acta: pendiente · Issue: CU40 (padre, servidor y cliente) · Relacionada con D-016, D-017, D-023, D-024 y D-064
+Contexto: D-017 guarda quién y cuándo en cada modificación, pero no hay un registro central de lo que hace cada usuario. D-064 (CU41) ya audita las consultas a datos clínicos y deja las modificaciones para CU40.
+Decisión: (1) Un filtro HTTP añadido a `ServidorHttpAuditable` de CU41 registra en todas las rutas las peticiones `POST` (alta), `PUT` (modificación) y `DELETE` (baja). (2) Cada actividad guarda usuario, rol, fecha del servidor, operación, recurso, id del recurso y resultado: `CORRECTA` (2xx) o `DENEGADA` (403); no guarda el cuerpo de la petición. (3) Los `GET` y las respuestas con otros errores no se registran. (4) Solo el Administrador consulta el registro con `GET /auditoria/actividades`, filtrando por usuario, recurso y fechas; errores 400, 403, 404 y 405. (5) Se guarda en memoria (D-024). (propuesta)
+Alternativas: registrar también las lecturas; guardar los datos modificados; registrar las actividades desde cada servicio.
+Motivo: un filtro común registra todas las modificaciones sin tocar los servicios, y no guardar el contenido evita duplicar datos clínicos.
+Consecuencias: la identidad sigue siendo la declarada en las cabeceras (D-023), así que el registro no es una prueba fiable frente a un cliente malicioso. Los datos se pierden al reiniciar el servidor.
+Pendiente de acordar: la ratificación del equipo y si se registran también las peticiones rechazadas con otros errores (400, 404 y 409).
