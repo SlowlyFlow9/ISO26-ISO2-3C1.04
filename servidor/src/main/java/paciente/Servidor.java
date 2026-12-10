@@ -474,6 +474,14 @@ public class Servidor {
                         sistemasHospitalarios,
                         new integracion.SsoClienteHttp()));
 
+        // CU47: sincronizar pacientes con el sistema de admisión.
+        integracion.SincronizacionAdmisionServidorHttp.registrar(
+                http,
+                new integracion.SincronizacionAdmisionService(
+                        sistemasHospitalarios,
+                        pacientes,
+                        new integracion.AdmisionClienteHttp()));
+
         // CU42: gestión del catálogo de sistemas hospitalarios.
         SistemasHospitalariosServidorHttp.registrar(
                 http,
@@ -611,5 +619,6 @@ public class Servidor {
         System.out.println("/seguimientos/revisiones");
         System.out.println("/estadisticas/globales");
         System.out.println("/reportes/cancelaciones");
+        System.out.println("POST /admision/sincronizar");
     }
 }
