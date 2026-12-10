@@ -72,6 +72,8 @@ import reporte.OcupacionAgendasServiceImpl;
 import reporte.OcupacionAgendasServidorHttp;
 import reporte.TiemposEsperaServiceImpl;
 import reporte.TiemposEsperaServidorHttp;
+import reporte.EstadisticasGlobalesServiceImpl;
+import reporte.EstadisticasGlobalesServidorHttp;
 
 import solicitud.ListaEsperaService;
 import solicitud.ListaEsperaServiceImpl;
@@ -431,6 +433,13 @@ public class Servidor {
                 new TiemposEsperaServiceImpl(
                         solicitudes, citas));
 
+
+        //CU43: generación de estadísticas globales del sistema.
+        EstadisticasGlobalesServidorHttp.registrar(
+                http,
+                new EstadisticasGlobalesServiceImpl(
+                        pacientes, solicitudes, citas));
+
         // CU15 y CU16: rutas HTTP de creación y consulta de informes.
         InformesServidorHttp.registrar(
                 http,
@@ -583,6 +592,7 @@ public class Servidor {
         System.out.println("/seguimientos");
         //CU10: consultar revisiones periodicas
         System.out.println("/seguimientos/revisiones");
+        System.out.println("/estadisticas/globales");
         System.out.println("/reportes/cancelaciones");
     }
 }
