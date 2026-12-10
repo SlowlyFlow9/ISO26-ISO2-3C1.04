@@ -594,6 +594,7 @@ Motivo: separar auditoría de lecturas (CU41) de auditoría de modificaciones (C
 Consecuencias: se registran las respuestas 2xx y 403 de las rutas clínicas; el acceso al propio historial queda excluido para evitar autorregistro. Esta solución no proporciona evidencia resistente a manipulación mientras la identidad y el almacenamiento sigan siendo provisionales.
 Pendiente de ratificación formal del equipo.
 
+
 ## D-065 · Catálogo de configuración de sistemas hospitalarios (CU42)
 Fecha: 07/12/2026 · It. 12 · Acta: pendiente · Issue: #286 (padre), #287 (servidor) y #288 (cliente) · Relacionada con D-016, D-022 y D-024
 Contexto: CU42 permite al Administrador configurar otros sistemas hospitalarios, pero el alcance no define qué datos se conservan ni si se realizan conexiones externas.
@@ -640,5 +641,21 @@ Alternativas: conexión directa con un RIS hospitalario, utilización de un prot
 Motivo: comprobar el intercambio de datos y la gestión de errores reutilizando la arquitectura del proyecto, sin acceder a sistemas hospitalarios reales.
 
 Consecuencias: la integración utiliza HTTP local, limita el tamaño de los mensajes a 40 MiB y conserva las imágenes recibidas en el repositorio existente en memoria. Una conexión real requerirá acordar el protocolo y los mecanismos de autenticación y seguridad.
+
+Pendiente de ratificación formal del equipo.
+
+## D-070 · Generación automática de necesidades de citas periódicas (CU50)
+
+Fecha: 10/12/2026 · It. 14 · Acta: pendiente · Issue: pendiente (padre y servidor)
+
+Contexto: RF50 exige que el temporizador genere necesidades de citas periódicas, pero no define cuándo se debe generar una nueva necesidad ni cómo evitar repeticiones.
+
+Decisión: (1) El temporizador genera una solicitud normal `PENDIENTE_CITACION` por cada revisión vencida de un seguimiento, enlazada al seguimiento original mediante `solicitudOrigenId`. (2) La nueva solicitud conserva paciente, médico, tipo de prueba, indicación, justificación y prioridad; no conserva la periodicidad para evitar que se genere como otro seguimiento. (3) La primera necesidad se calcula desde una cita inicial no cancelada del seguimiento. Las siguientes se calculan desde la cita activa de la solicitud derivada. (4) Una necesidad vencida solo se genera una vez mientras la solicitud derivada permanezca pendiente o sin cita; al citarse, se permite calcular la siguiente revisión. (5) No se generan necesidades sin una cita inicial activa, para seguimientos anulados o una vez completado el número de repeticiones. (propuesta)
+
+Alternativas: crear citas directamente, crear una cola independiente de necesidades o repetir desde la fecha de prescripción.
+
+Motivo: reutilizar `SolicitudPrueba` y `CitasRepositorio` permite que el temporizador delegue la asignación posterior en CU25, sin modificar citas existentes ni crear estado duplicado.
+
+Consecuencias: se incorpora `NecesidadesCitasService` en el servidor y el temporizador invoca su generación con la fecha/hora actual.
 
 Pendiente de ratificación formal del equipo.
