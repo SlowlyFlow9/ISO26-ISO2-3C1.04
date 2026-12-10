@@ -7,6 +7,17 @@ import java.time.LocalTime;
 
 import com.sun.net.httpserver.HttpServer;
 
+import auditoria.AccesosAuditoriaRepositorioMemoria;
+import auditoria.AuditoriaAccesosService;
+import auditoria.AuditoriaAccesosServiceImpl;
+import auditoria.AuditoriaAccesosServidorHttp;
+import auditoria.ActividadesRepositorioMemoria;
+import auditoria.AuditoriaActividadesService;
+import auditoria.AuditoriaActividadesServiceImpl;
+import auditoria.AuditoriaActividadesServidorHttp;
+import integracion.SistemasHospitalariosRepositorioMemoria;
+import integracion.SistemasHospitalariosServiceImpl;
+import integracion.SistemasHospitalariosServidorHttp;
 import agenda.AgendaMedica;
 import agenda.AgendasRepositorioMemoria;
 import agenda.AgendasServiceImpl;
@@ -61,6 +72,8 @@ import reporte.OcupacionAgendasServiceImpl;
 import reporte.OcupacionAgendasServidorHttp;
 import reporte.TiemposEsperaServiceImpl;
 import reporte.TiemposEsperaServidorHttp;
+import reporte.EstadisticasGlobalesServiceImpl;
+import reporte.EstadisticasGlobalesServidorHttp;
 
 import solicitud.ListaEsperaService;
 import solicitud.ListaEsperaServiceImpl;
@@ -136,6 +149,8 @@ public class Servidor {
                 new CitasRepositorioMemoria();
         IncidenciasRepositorioMemoria incidencias =
                 new IncidenciasRepositorioMemoria();
+        AccesosAuditoriaRepositorioMemoria accesosAuditoria =
+                new AccesosAuditoriaRepositorioMemoria();
 
         IdentidadPacienteMemoria identidadPaciente =
                 new IdentidadPacienteMemoria();
@@ -243,6 +258,10 @@ public class Servidor {
         rol.RolesRepositorio rolesRepositorio =
                 new rol.RolesRepositorioMemoria();
 
+        // CU42: catálogo en memoria de sistemas hospitalarios.
+        SistemasHospitalariosRepositorioMemoria sistemasHospitalarios =
+                new SistemasHospitalariosRepositorioMemoria();
+
         // 3. Crear los servicios.
         PacientesService servicioPacientes =
                 new PacientesServiceImpl(pacientes);
@@ -312,6 +331,12 @@ public class Servidor {
                         citas,
                         incidencias
                 );
+        AuditoriaAccesosService servicioAuditoria =
+                new AuditoriaAccesosServiceImpl(accesosAuditoria);
+        // CU40: auditoría de las actividades de los usuarios.
+        AuditoriaActividadesService servicioActividades =
+                new AuditoriaActividadesServiceImpl(
+                        new ActividadesRepositorioMemoria());
         // CU07: servicio de incidencias del paciente.
         IncidenciasPacienteService servicioIncidenciasPaciente =
                 new IncidenciasPacienteServiceImpl(
@@ -357,7 +382,9 @@ public class Servidor {
         HttpServer http =
                 PacientesServidorHttp.iniciar(
                         servicioPacientes,
-                        puerto
+                        puerto,
+                        servicioAuditoria,
+                        servicioActividades
                 );
 
         // Rutas HTTP de solicitudes.
@@ -395,11 +422,23 @@ public class Servidor {
                 new OcupacionAgendasServiceImpl(
                         agendas, huecos, citas));
 
+       // CU32: informes de cancelaciones de citas.
+       reporte.CancelacionesServidorHttp.registrar(
+                http, 
+                new reporte.CancelacionesServiceImpl(citas));
+
         // CU31: informes de tiempos de espera (D-063).
         TiemposEsperaServidorHttp.registrar(
                 http,
                 new TiemposEsperaServiceImpl(
                         solicitudes, citas));
+
+
+        //CU43: generación de estadísticas globales del sistema.
+        EstadisticasGlobalesServidorHttp.registrar(
+                http,
+                new EstadisticasGlobalesServiceImpl(
+                        pacientes, solicitudes, citas));
 
         // CU15 y CU16: rutas HTTP de creación y consulta de informes.
         InformesServidorHttp.registrar(
@@ -411,6 +450,35 @@ public class Servidor {
         rol.RolesServidorHttp.registrar(
                 http,
                 new rol.RolesServiceImpl(rolesRepositorio));
+
+        // CU39: gestión de permisos de los roles de CU38.
+        permiso.PermisosServidorHttp.registrar(
+                http,
+                new permiso.PermisosServiceImpl(
+                        rolesRepositorio,
+                        new permiso.PermisosRepositorioMemoria()));
+
+        // CU48: intercambio de estudios e imágenes con el RIS.
+        integracion.IntercambioRisServidorHttp.registrar(
+                http,
+                new integracion.IntercambioRisService(
+                        sistemasHospitalarios,
+                        solicitudes,
+                        imagenes,
+                        new integracion.RisClienteHttp()));
+
+        // CU45: validación de la identidad operativa con el SSO.
+        integracion.IdentidadSsoServidorHttp.registrar(
+                http,
+                new integracion.IdentidadSsoService(
+                        sistemasHospitalarios,
+                        new integracion.SsoClienteHttp()));
+
+        // CU42: gestión del catálogo de sistemas hospitalarios.
+        SistemasHospitalariosServidorHttp.registrar(
+                http,
+                new SistemasHospitalariosServiceImpl(
+                        sistemasHospitalarios));
 
         ReglasPrioridadServidorHttp.registrar(
                 http,
@@ -462,6 +530,16 @@ public class Servidor {
         EncuestasServidorHttp.registrar(
                 http,
                 servicioEncuestas
+        );
+        AuditoriaAccesosServidorHttp.registrar(
+                http,
+                servicioAuditoria
+        );
+
+        // CU40: consulta de las actividades de los usuarios.
+        AuditoriaActividadesServidorHttp.registrar(
+                http,
+                servicioActividades
         );
 
         // CU09 y CU10: rutas HTTP de las pruebas de seguimiento y sus revisiones.
@@ -515,6 +593,13 @@ public class Servidor {
         System.out.println("POST /informes");
         System.out.println("/informes?pacienteId={id}");
         System.out.println("/informes/{id}");
+        System.out.println("/auditoria/accesos");
+        System.out.println("/auditoria/actividades");
+        System.out.println("/sistemas-hospitalarios");
+        System.out.println("POST /sso/validar");
+        System.out.println("/permisos");
+        System.out.println("/permisos/roles/{id}");
+        System.out.println("/permisos/roles/{id}/historial");
 
         // CU07: comunicar incidencias del paciente.
         System.out.println("/incidencias-pacientes");
@@ -524,5 +609,7 @@ public class Servidor {
         System.out.println("/seguimientos");
         //CU10: consultar revisiones periodicas
         System.out.println("/seguimientos/revisiones");
+        System.out.println("/estadisticas/globales");
+        System.out.println("/reportes/cancelaciones");
     }
 }

@@ -8,6 +8,7 @@ import java.util.Optional;
 
 /** Implementación en memoria de D-024: los datos se pierden al reiniciar el servidor. */
 public class PacientesRepositorioMemoria implements PacientesRepositorio {
+
     private final Map<Long, Paciente> pacientes = new LinkedHashMap<>();
     private long siguienteId = 1;
 
@@ -19,39 +20,58 @@ public class PacientesRepositorioMemoria implements PacientesRepositorio {
     }
 
     @Override
-    public synchronized Optional<Paciente> buscarPorId(long id) { return Optional.ofNullable(pacientes.get(id)); }
+    public synchronized Optional<Paciente> buscarPorId(long id) {
+        return Optional.ofNullable(pacientes.get(id));
+    }
 
     @Override
     public synchronized Optional<Paciente> buscarPorDni(String dni) {
-        return pacientes.values().stream().filter(p -> p.getDni().equalsIgnoreCase(dni)).findFirst();
+        return pacientes.values().stream()
+                .filter(p -> p.getDni().equalsIgnoreCase(dni))
+                .findFirst();
     }
 
     @Override
     public synchronized Optional<Paciente> buscarPorTarjeta(String tarjeta) {
         return pacientes.values().stream()
-                .filter(p -> p.getNumeroTarjetaSanitaria() != null && p.getNumeroTarjetaSanitaria().equalsIgnoreCase(tarjeta))
+                .filter(p -> p.getNumeroTarjetaSanitaria() != null
+                        && p.getNumeroTarjetaSanitaria().equalsIgnoreCase(tarjeta))
                 .findFirst();
     }
 
-
-        private final List<RegistroModificacion> modificaciones = new ArrayList<>();
+    private final List<RegistroModificacion> modificaciones = new ArrayList<>();
 
     @Override
     public synchronized List<Paciente> buscar(String criterio) {
         String c = criterio.trim().toLowerCase();
+
         return pacientes.values().stream()
                 .filter(Paciente::isActivo)
-                .filter(p -> contiene(p.getNombre(), c) || contiene(p.getApellidos(), c) || contiene(p.getDni(), c))
+                .filter(p -> contiene(p.getNombre(), c)
+                        || contiene(p.getApellidos(), c)
+                        || contiene(p.getDni(), c))
                 .toList();
     }
 
     @Override
-    public synchronized void registrarModificacion(RegistroModificacion registro) { modificaciones.add(registro); }
+    public synchronized void registrarModificacion(RegistroModificacion registro) {
+        modificaciones.add(registro);
+    }
 
     @Override
     public synchronized List<RegistroModificacion> modificaciones(long pacienteId) {
-        return modificaciones.stream().filter(m -> m.pacienteId() == pacienteId).toList();
+        return modificaciones.stream()
+                .filter(m -> m.pacienteId() == pacienteId)
+                .toList();
     }
 
-    private static boolean contiene(String texto, String c) { return texto != null && texto.toLowerCase().contains(c); }
+    private static boolean contiene(String texto, String c) {
+        return texto != null && texto.toLowerCase().contains(c);
+    }
+
+    // CU43: incluye los pacientes dados de baja.
+    @Override
+    public synchronized List<Paciente> todos() {
+        return List.copyOf(pacientes.values());
+    }
 }

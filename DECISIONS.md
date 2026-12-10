@@ -582,3 +582,78 @@ Decisión: (1) El informe consulta solicitudes y citas existentes sin modificarl
 Alternativas: filtrar por fecha de cita en vez de fecha de solicitud; incluir solicitudes anuladas; mezclar pendientes con solicitudes con cita en un único promedio; devolver datos por solicitud en vez de agregados.
 Motivo: filtrar por fecha de solicitud permite analizar la espera de la cohorte recibida en el periodo. Separar las esperas pendientes de las cerradas evita mezclar medidas con distinto punto final, y agrupar por tipo y prioridad facilita el análisis sin exponer información personal.
 Consecuencias: `TiemposEsperaServiceImpl` consulta `SolicitudesRepositorio` y las citas vinculadas a cada solicitud; se añade `listarPorSolicitud` al repositorio de citas. El endpoint y el cliente usan el mismo contrato agregado.
+
+## D-064 · Auditoría de accesos a datos clínicos (CU41)
+Fecha: 06/12/2026 · It. 12 · Acta: pendiente · Issue: #281 (padre), #282 (servidor) y #283 (cliente) · Relacionada con D-016, D-017, D-022, D-023 y D-024
+Contexto: CU41 permite al Administrador revisar los accesos a datos clínicos. D-017 registra modificaciones, pero no define la auditoría de consultas ni los datos que debe conservar cada evento.
+Decisión: (1) Se registran las consultas permitidas y denegadas a los recursos clínicos existentes. (2) El evento contiene usuario, rol declarado, fecha/hora del servidor, operación, tipo e identificador técnico del recurso y resultado; no contiene el contenido clínico ni los parámetros de consulta. (3) Solo el rol Administrador puede consultar el historial. (4) Los eventos se conservan en memoria conforme a D-024 y se pierden al reiniciar el servidor. (5) La identidad sigue siendo provisional y declarada por las cabeceras, conforme a D-023, hasta la integración con autenticación real.
+Alternativas: registrar solo modificaciones; guardar datos clínicos en el evento; persistir los registros en una base de datos.
+Motivo: separar auditoría de lecturas (CU41) de auditoría de modificaciones (CU40/D-017), minimizar los datos almacenados y mantener la arquitectura actual en memoria.
+Consecuencias: se registran las respuestas 2xx y 403 de las rutas clínicas; el acceso al propio historial queda excluido para evitar autorregistro. Esta solución no proporciona evidencia resistente a manipulación mientras la identidad y el almacenamiento sigan siendo provisionales.
+Pendiente de ratificación formal del equipo.
+
+## D-065 · Catálogo de configuración de sistemas hospitalarios (CU42)
+Fecha: 07/12/2026 · It. 12 · Acta: pendiente · Issue: #286 (padre), #287 (servidor) y #288 (cliente) · Relacionada con D-016, D-022 y D-024
+Contexto: CU42 permite al Administrador configurar otros sistemas hospitalarios, pero el alcance no define qué datos se conservan ni si se realizan conexiones externas.
+Decisión: (1) Se administra un catálogo de sistemas hospitalarios con identificador, nombre, tipo, URL y estado activo/inactivo. (2) Solo el Administrador puede consultar, crear y modificar configuraciones. Las nuevas configuraciones se crean activas; la modificación permite cambiar los datos y el estado. (3) La URL debe ser absoluta, usar HTTP o HTTPS y no incluir credenciales, parámetros de consulta ni fragmentos. (4) El catálogo se conserva en memoria conforme a D-024 y se pierde al reiniciar el servidor. (5) Esta iteración no establece conexiones con los sistemas externos ni almacena secretos. (propuesta)
+Alternativas: configurar credenciales o parámetros de conexión; probar o establecer conexiones con los sistemas; persistir el catálogo en una base de datos.
+Motivo: limitar el caso de uso a la configuración administrativa sin introducir integración real ni secretos antes de definir protocolos y seguridad.
+Consecuencias: se expone el catálogo mediante `/sistemas-hospitalarios`; el cliente solo administra sus metadatos y estado.
+Pendiente de ratificación formal del equipo.
+
+## D-066 · Gestión de permisos de los roles (CU39)
+Fecha: 09/12/2026 · It. 12 · Acta: pendiente · Issue: CU39 (padre, servidor y cliente) · Relacionada con D-016, D-017, D-023 y D-053
+Contexto: D-016 dejó para la It. 12 el control basado en permisos, y CU38 (D-053) ya gestiona los roles. Falta definir qué es un permiso y cómo se asigna a un rol.
+Decisión: (1) Los permisos son un catálogo fijo (`Permiso`) con una entrada por operación protegida. (2) Se asignan a los roles de CU38 sustituyendo su conjunto completo; la lista vacía los retira todos. (3) Solo se modifican roles personalizados y activos; los cuatro roles básicos tienen permisos fijos. (4) Cada cambio se guarda en un historial con los permisos anteriores, los nuevos, quién y cuándo (D-017). (5) Solo el Administrador puede gestionarlos. (6) Rutas: `GET /permisos`, `GET` y `PUT /permisos/roles/{rolId}` y `GET /permisos/roles/{rolId}/historial`, con errores 400, 403, 404, 405 y 409. (propuesta)
+Alternativas: crear permisos desde la aplicación; asignarlos de uno en uno; aplicarlos ya en todos los servicios.
+Motivo: un catálogo fijo garantiza que cada permiso corresponde a una operación real, y proteger los roles básicos mantiene los casos de uso ya implementados.
+Consecuencias: `ControlAcceso` sigue comprobando el rol en el resto de servicios; los datos se guardan en memoria (D-024).
+Pendiente de acordar: la ratificación del equipo y cuándo aplicar los permisos en el resto de servicios.
+
+## D-067 · Generación de informes de cancelaciones de citas (CU32)
+Fecha: 09/12/2026 · It. 11 · Acta: pendiente · Issue: #291 (padre), #292 (servidor) y #293 (cliente) · Relacionada con D-013, D-016, D-022, D-023, D-024 y D-032
+
+Contexto: RF32 requiere generar informes de cancelaciones de citas, pero no especifica el criterio temporal ni los datos del informe. La entidad Cita almacena la fecha programada y su estado, pero no la fecha efectiva de cancelación.
+
+Decisión: (1) Se contabilizan únicamente las citas en estado CANCELADA cuya fecha programada pertenece al intervalo seleccionado, incluyendo ambos límites. (2) El informe devuelve el total de cancelaciones y su desglose por días, ordenado cronológicamente. (3) Los periodos sin cancelaciones devuelven un total de cero y una lista vacía. (4) Solo el rol Personal Administrativo puede generar el informe. (5) Se utiliza GET /reportes/cancelaciones con los parámetros desde y hasta en formato ISO yyyy-MM-dd. (6) No se modifican las citas existentes ni se incluyen datos personales. (propuesta)
+
+Alternativas: almacenar la fecha efectiva de cancelación o crear un repositorio específico de cancelaciones.
+
+Motivo: reutilizar el modelo y repositorio existentes sin modificar la lógica de cancelación de otros casos de uso.
+
+Consecuencias: se amplía CitasRepositorio con una operación de consulta general y se incorpora un servicio de generación de informes mediante HTTP/JSON.
+
+Pendiente de ratificación formal del equipo.
+
+## D-068 · Intercambio de estudios e imágenes con el sistema RIS (CU48)
+
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #314, #315 · Relacionada con D-013, D-016, D-022, D-023, D-024, D-043, D-044 y D-065.
+
+Contexto: RF48 requiere intercambiar estudios e imágenes con el sistema RIS. No se dispone de un sistema RIS hospitalario real ni de un protocolo de integración específico.
+
+Decisión: (1) Se utiliza una integración de prueba mediante HTTP/JSON con un RIS local. (2) Se reutiliza el catálogo de sistemas hospitalarios de CU42 y las solicitudes e imágenes existentes. (3) Se permite enviar estudios y recibir imágenes asociadas a solicitudes existentes. (4) Se comprueba la correspondencia entre estudio, paciente, tipo de prueba y solicitud. (5) Se reutiliza la validación de imágenes PNG y JPEG. (6) Se evita importar nuevamente imágenes idénticas. (7) Solo el Administrador puede iniciar el intercambio. (8) Se exponen las rutas POST /ris/enviar y POST /ris/recibir. El contrato de prueba externo utiliza PUT y GET /estudios/{solicitudId}. (propuesta)
+
+Alternativas: conexión directa con un RIS hospitalario, utilización de un protocolo específico de integración o almacenamiento independiente de los estudios recibidos.
+
+Motivo: comprobar el intercambio de datos y la gestión de errores reutilizando la arquitectura del proyecto, sin acceder a sistemas hospitalarios reales.
+
+Consecuencias: la integración utiliza HTTP local, limita el tamaño de los mensajes a 40 MiB y conserva las imágenes recibidas en el repositorio existente en memoria. Una conexión real requerirá acordar el protocolo y los mecanismos de autenticación y seguridad.
+
+Pendiente de ratificación formal del equipo.
+
+## D-069 · Validación de la identidad operativa con el Sistema SSO (CU45)
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #317 (padre) y #318 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
+Contexto: RF45 pide validar la identidad operativa a través del Sistema SSO. No se dispone de un SSO hospitalario real ni de su protocolo, y hasta ahora el rol lo declara el cliente (D-023).
+Decisión: (1) Integración de prueba por HTTP/JSON con un SSO local; solo se admite `http://127.0.0.1`. (2) Se usa el primer sistema activo de tipo `SSO` del catálogo de CU42. (3) `POST /sso/validar` recibe `X-Usuario`, `X-Rol` y `Authorization: Bearer <token>`; el servidor consulta `GET {url}/identidad` con ese token, y el SSO responde `usuario` y `rol`. (4) La identidad es válida solo si usuario y rol coinciden exactamente con los declarados. Cualquier rol puede validar la suya. (5) El token no se guarda ni se devuelve, y no se siguen redirecciones. (6) Errores: 400 sin token o mal formado, 401 token rechazado, 403 sin usuario o identidad distinta, 404 ruta inexistente, 405 método no permitido, 502 SSO sin respuesta válida y 503 sin SSO utilizable. (propuesta)
+Alternativas: exigir el token del SSO en todas las rutas; usar un protocolo estándar (OpenID Connect o SAML); dejar elegir el sistema SSO en la petición.
+Motivo: cumple el caso de uso reutilizando el catálogo de CU42 y la forma de integrar de CU48, sin dependencias nuevas ni tocar las rutas del resto del equipo.
+Consecuencias: el resto de rutas siguen confiando en el rol declarado, así que la limitación de D-023 se mantiene. Una conexión real requerirá HTTPS y acordar el protocolo.
+Pendiente de acordar: si las demás rutas deben exigir una identidad validada por el SSO.
+
+## D-071 · Versiones -SNAPSHOT en develop y releases por main
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-003
+Contexto: la profesora ha revisado el versionado. Las releases de iteración eran etiquetas sobre `develop` (salvo la `v0.3.0`, `main` no había recibido ninguna), los módulos tenían versiones cerradas en `develop` y el `pom.xml` raíz seguía en `0.4.0-SNAPSHOT`.
+Decisión: (1) Cada módulo conserva su propia versión y en `develop` las tres versiones (raíz y módulos) llevan `-SNAPSHOT`. (2) Las versiones suben una vez por iteración, no en cada PR. (3) Cada iteración se cierra desde la It13 con una release por `main`: rama `release/0.N.0`, raíz a `0.N.0`, módulos sin `-SNAPSHOT`, PR a `main`, etiqueta `v0.N.0` en `main`, release de GitHub con las versiones de servidor y cliente, y PR de vuelta a `develop`. (4) Después, en una rama `chore/`, `develop` pasa a `0.(N+1).0-SNAPSHOT` y cada módulo a su siguiente `-SNAPSHOT`. (5) No se ponen más etiquetas en `develop`; las existentes se conservan como marcas de iteración, no como releases.
+Alternativas: seguir subiendo el minor en cada PR añadiendo `-SNAPSHOT`; borrar las etiquetas antiguas.
+Motivo: una versión por iteración distingue el desarrollo (`-SNAPSHOT`) de lo publicado y evita que dos PR fusionadas a la vez compartan versión.
+Consecuencias: el job `version-del-modulo` del CI pasa a comprobar el `-SNAPSHOT` en `develop` y su ausencia en `main`; cambian la plantilla de PR, el `README` y `CLAUDE.md`. Las PR abiertas que suben una versión deben quitar ese cambio. Se parte de raíz `0.13.0-SNAPSHOT`, servidor `0.21.0-SNAPSHOT` y cliente `0.20.0-SNAPSHOT`.

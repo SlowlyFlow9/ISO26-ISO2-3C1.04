@@ -29,8 +29,7 @@ public class CitasRepositorioMemoria
     public synchronized Optional<Cita> buscarPorId(
             long id) {
 
-        return Optional.ofNullable(
-                citas.get(id));
+        return Optional.ofNullable(citas.get(id));
     }
 
     @Override
@@ -39,14 +38,14 @@ public class CitasRepositorioMemoria
 
         return citas.values().stream()
                 .filter(cita ->
-                        cita.getPacienteId()
-                                == pacienteId)
+                        cita.getPacienteId() == pacienteId)
                 .toList();
     }
 
     @Override
     public synchronized Optional<Cita> buscarActivaPorHueco(
             long huecoId) {
+
         return citas.values().stream()
                 .filter(cita ->
                         cita.getHuecoId() != null
@@ -60,6 +59,7 @@ public class CitasRepositorioMemoria
 
     @Override
     public synchronized List<Cita> listarPorHueco(long huecoId) {
+
         return citas.values().stream()
                 .filter(cita -> cita.getHuecoId() != null
                         && cita.getHuecoId() == huecoId)
@@ -67,10 +67,21 @@ public class CitasRepositorioMemoria
     }
 
     @Override
-    public synchronized List<Cita> listarPorSolicitud(long solicitudId) {
+    public synchronized List<Cita> listarPorSolicitud(
+            long solicitudId) {
+
         return citas.values().stream()
                 .filter(cita -> cita.getSolicitudId() != null
                         && cita.getSolicitudId() == solicitudId)
+                .toList();
+    }
+
+    //CU32: devuelve una copia de todas las citas
+    @Override
+    public synchronized List<Cita> todas() {
+
+        return citas.values().stream()
+                .map(Cita::copia)
                 .toList();
     }
 }

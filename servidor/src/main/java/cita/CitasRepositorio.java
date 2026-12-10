@@ -11,12 +11,15 @@ public interface CitasRepositorio {
 
     List<Cita> listarPorPaciente(long pacienteId);
 
-    // CU25: la cita PROGRAMADA o CONFIRMADA que ocupa un hueco, si la hay
+    // CU25: cita activa que ocupa un hueco.
     Optional<Cita> buscarActivaPorHueco(long huecoId);
 
-    // CU30: todas las citas vinculadas al hueco, incluidas las históricas.
+    // CU30: todas las citas vinculadas al hueco.
     List<Cita> listarPorHueco(long huecoId);
 
-    // CU31: citas vinculadas a una solicitud, incluidas las canceladas.
+    // CU31: citas vinculadas a una solicitud.
     List<Cita> listarPorSolicitud(long solicitudId);
+
+    // CU32: consultar todas las citas existentes.
+    List<Cita> todas();
 }

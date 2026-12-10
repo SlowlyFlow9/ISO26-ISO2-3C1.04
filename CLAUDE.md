@@ -48,14 +48,14 @@ Paquetes funcionales (iguales en los dos módulos): `agenda`, `cita`, `imagen`, 
 - No toques `target/` ni subas ficheros generados (`._*`, `.DS_Store`, copias de iCloud `Nombre 2.java`).
 
 ## Versiones
-Cada módulo tiene su propia versión en su `pom.xml`. Si una PR modifica `src/main` de un módulo, sube el
-minor de la versión de ese módulo (por ejemplo `0.4.0` a `0.5.0`) en esa misma PR e indícalo en la plantilla.
-El `pom.xml` raíz lleva la versión del proyecto y solo cambia en la release final a `main` (`v1.0.0`).
-Cada iteración se cierra con una release `v0.N.0` (etiqueta y release de GitHub, sin tocar los `pom.xml`),
-que crea el coordinador o el secretario: una IA no crea etiquetas ni releases.
+En `develop` los tres `pom.xml` llevan `-SNAPSHOT` (raíz `0.N.0-SNAPSHOT`, N = iteración en curso, y cada
+módulo la suya). Una PR de caso de uso no cambia las versiones. Solo se cambian en la rama `release/0.N.0`
+(se quita `-SNAPSHOT`) y en la PR `chore/` que pone `develop` en las siguientes (D-071, procedimiento en el
+README). Las etiquetas `v0.N.0` se ponen en `main`, nunca en `develop`, y las crea el coordinador o el
+secretario: una IA no crea etiquetas ni releases.
 
 ## Flujo de trabajo
 Git Flow: `feature/CUxx-servidor` y `feature/CUxx-cliente` salen de `develop`, se fusionan por PR y
-`main` recibió la `v0.3.0` y ya solo recibirá la release final (`v1.0.0`). Cada PR la aprueba al menos otra persona y
+`main` solo recibe las releases (`release/0.N.0`). Cada PR la aprueba al menos otra persona y
 debe pasar el CI. Los cambios en `.github/`, `pom.xml`, `DECISIONS.md` y este fichero los aprueban el
 coordinador o el secretario.
