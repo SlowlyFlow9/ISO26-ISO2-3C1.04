@@ -478,6 +478,14 @@ public class Servidor {
                         sistemasHospitalarios,
                         new integracion.SsoClienteHttp()));
 
+        // CU46: intercambio de informes clínicos con la HCE.
+        integracion.IntercambioHceServidorHttp.registrar(
+                http,
+                new integracion.IntercambioHceService(
+                        sistemasHospitalarios,
+                        informes,
+                        new integracion.HceClienteHttp()));
+
         // CU42: gestión del catálogo de sistemas hospitalarios.
         SistemasHospitalariosServidorHttp.registrar(
                 http,
