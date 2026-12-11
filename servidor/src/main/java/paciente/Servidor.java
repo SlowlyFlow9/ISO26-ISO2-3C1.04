@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -104,6 +107,7 @@ import solicitud.SolicitudesServiceImpl;
 import solicitud.SolicitudesServidorHttp;
 import solicitud.EstadisticasSolicitudesServiceImpl;
 import solicitud.EstadisticasSolicitudesServidorHttp;
+import solicitud.TemporizadorNecesidadesCitas;
 // CU09: pruebas de seguimiento del paciente.
 import solicitud.SeguimientosServiceImpl;
 import solicitud.SeguimientosServidorHttp;
@@ -550,6 +554,14 @@ public class Servidor {
                         identidadPaciente,
                         servicioCitas)
         );
+
+        // CU50: temporizador de necesidades de citas periódicas.
+        TemporizadorNecesidadesCitas temporizador =
+                new TemporizadorNecesidadesCitas(
+                        new solicitud.NecesidadesCitasServiceImpl(
+                                solicitudes,
+                                citas));
+        temporizador.iniciar();
 
         // CU36: registrar la configuracion de politicas de citacion
         NotificacionesServidorHttp.registrar(
