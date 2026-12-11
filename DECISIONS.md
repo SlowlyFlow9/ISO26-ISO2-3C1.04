@@ -694,6 +694,18 @@ Motivo: permite probar el intercambio reutilizando los informes existentes y el 
 Consecuencias: una integración real requerirá acordar el protocolo, la autenticación y la seguridad de la comunicación.
 Pendiente de acordar: la ratificación del equipo y el contrato para conectar con una HCE real.
 
+## D-075 · Generación de recordatorios automáticos (CU49)
+Fecha: 11/12/2026 · It. 14 · Acta: pendiente · Issue: #329 (padre) y #330 (servidor) · Relacionada con D-024, D-047 y D-070
+Contexto: RF49 pide que el temporizador genere recordatorios automáticos, pero no dice de qué, cuándo ni cómo llegan al paciente. D-047 (CU05) dejó pendiente el origen de las notificaciones.
+Decisión: (1) El temporizador genera un recordatorio para cada cita `PROGRAMADA` o `CONFIRMADA` que empieza en las próximas 24 horas; las canceladas, realizadas o pasadas no lo reciben. (2) El recordatorio es una notificación de CU05 para el paciente de la cita, con su fecha y hora y sin datos clínicos. (3) Cada cita recibe como máximo un recordatorio; las citas avisadas se guardan en memoria (D-024). (4) El temporizador se ejecuta al arrancar el servidor y después cada hora, como el de CU50 (D-070). (5) Solo tiene parte de servidor y no tiene ruta HTTP: el paciente lo ve con `GET /notificaciones`. (propuesta)
+Alternativas: avisar por correo o SMS; enviar varios recordatorios por cita; crear una entidad de recordatorio aparte.
+Motivo: reutilizar las notificaciones de CU05 hace que el paciente vea los recordatorios sin cambiar el cliente, y resuelve el origen de las notificaciones pendiente en D-047.
+Consecuencias: al reiniciar el servidor se pierde el registro de citas avisadas, así que una cita próxima podría recibir un segundo recordatorio. El repositorio de notificaciones de CU05 asigna un id a las notificaciones que llegan con id 0. El aviso por correo o SMS queda fuera del alcance.
+Pendiente de acordar: la ratificación del equipo y si la antelación de 24 horas es la adecuada.
+
+
+
+
 ## D-076 · Alcance de los diagramas de análisis y diseño (10 casos de uso principales)
 Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-022 y D-052
 Contexto: la profesora ha pedido, para cada caso de uso o por lo menos para los principales, el diagrama de clases de análisis y el de secuencia del diseño. La wiki solo tenía los diagramas de casos de uso (D-052) y quedan cinco días para la entrega del 15/12/2026.

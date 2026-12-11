@@ -101,6 +101,9 @@ import notificacion.NotificacionesRepositorioMemoria;
 import notificacion.NotificacionesService;
 import notificacion.NotificacionesServiceImpl;
 import notificacion.NotificacionesServidorHttp;
+import notificacion.RecordatoriosRepositorioMemoria;
+import notificacion.RecordatoriosServiceImpl;
+import notificacion.TemporizadorRecordatorios;
 import solicitud.SolicitudesRepositorioMemoria;
 import solicitud.SolicitudesService;
 import solicitud.SolicitudesServiceImpl;
@@ -590,6 +593,15 @@ public class Servidor {
                 servicioPoliticaCita
         );
 
+        // CU49: temporizador de recordatorios automáticos (al arrancar y cada hora).
+        TemporizadorRecordatorios temporizadorRecordatorios =
+                new TemporizadorRecordatorios(
+                        new RecordatoriosServiceImpl(
+                                citas,
+                                notificaciones,
+                                new RecordatoriosRepositorioMemoria()));
+        temporizadorRecordatorios.iniciar();
+
         System.out.println(
                 "Servidor escuchando en http://localhost:" + puerto);
 
@@ -609,6 +621,8 @@ public class Servidor {
         System.out.println("/citas/{id}/realizar");
         System.out.println("/citas/{id}/incidencias");
         System.out.println("/notificaciones");
+        System.out.println("CU49: recordatorios automáticos de citas cada "
+                + TemporizadorRecordatorios.PERIODO_MINUTOS + " minutos");
         System.out.println("/citas/{id}/cancelar");
         System.out.println("/citas/huecos-libres");
         System.out.println("/citas/{id}/cambiar");
