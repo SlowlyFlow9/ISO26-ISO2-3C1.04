@@ -397,7 +397,7 @@ Contexto: la valoración de la profesora (punto 1.4) pide los diagramas de anál
 Decisión: crear en la wiki la página [Diagramas por caso de uso](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/Diagramas-de-casos-de-uso), con un diagrama por cada caso de uso (actor y relaciones «extend») y, al final, los dos diagramas generales. CU01 a CU44 tienen un solo diagrama, porque en el servidor son los mismos casos de uso invocados por la aplicación cliente; CU45 a CU50 se dibujan aparte porque solo existen en el servidor. Los diagramas se escriben en Mermaid dentro de la propia wiki.
 Alternativas: dejar solo los diagramas generales; un diagrama por caso de uso en Visual Paradigm, exportado como imagen; repetir cada diagrama para el servidor y el cliente.
 Motivo: Mermaid es texto, se revisa en el historial de la wiki y se actualiza sin exportar imágenes; no repetir los diagramas evita que el cliente y el servidor se contradigan.
-Consecuencias: la página de requisitos enlaza a la nueva página en lugar de mostrar las imágenes. Si cambia un caso de uso, se actualizan su diagrama y, si procede, los generales.
+Consecuencias: la página de requisitos enlaza a la nueva página en lugar de mostrar las imágenes. Si cambia un caso de uso, se actualizan su diagrama y, si procede, los generales. Los diagramas de clases de análisis y de secuencia de diseño no están en esa página: están en [Análisis y diseño](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/An%C3%A1lisis-y-dise%C3%B1o) y su alcance se recoge en D-076.
 
 ## D-053 · Modelo y almacenamiento de roles (CU38)
 
@@ -592,6 +592,7 @@ Motivo: separar auditoría de lecturas (CU41) de auditoría de modificaciones (C
 Consecuencias: se registran las respuestas 2xx y 403 de las rutas clínicas; el acceso al propio historial queda excluido para evitar autorregistro. Esta solución no proporciona evidencia resistente a manipulación mientras la identidad y el almacenamiento sigan siendo provisionales.
 Pendiente de ratificación formal del equipo.
 
+
 ## D-065 · Catálogo de configuración de sistemas hospitalarios (CU42)
 Fecha: 07/12/2026 · It. 12 · Acta: pendiente · Issue: #286 (padre), #287 (servidor) y #288 (cliente) · Relacionada con D-016, D-022 y D-024
 Contexto: CU42 permite al Administrador configurar otros sistemas hospitalarios, pero el alcance no define qué datos se conservan ni si se realizan conexiones externas.
@@ -643,6 +644,22 @@ Motivo: cumple el caso de uso reutilizando el catálogo de CU42 y la forma de in
 Consecuencias: el resto de rutas siguen confiando en el rol declarado, así que la limitación de D-023 se mantiene. Una conexión real requerirá HTTPS y acordar el protocolo.
 Pendiente de acordar: si las demás rutas deben exigir una identidad validada por el SSO.
 
+## D-070 · Generación automática de necesidades de citas periódicas (CU50)
+
+Fecha: 10/12/2026 · It. 14 · Acta: pendiente · Issue: #320 (padre) y #321 (servidor)
+
+Contexto: RF50 exige que el temporizador genere necesidades de citas periódicas, pero no define cuándo se debe generar una nueva necesidad ni cómo evitar repeticiones.
+
+Decisión: (1) El temporizador genera una solicitud normal `PENDIENTE_CITACION` por cada revisión vencida de un seguimiento, enlazada al seguimiento original mediante `solicitudOrigenId`. (2) La nueva solicitud conserva paciente, médico, tipo de prueba, indicación, justificación y prioridad; no conserva la periodicidad para evitar que se genere como otro seguimiento. (3) La primera necesidad se calcula desde una cita inicial no cancelada del seguimiento. Las siguientes se calculan desde la cita activa de la solicitud derivada. (4) Una necesidad vencida solo se genera una vez mientras la solicitud derivada permanezca pendiente o sin cita; al citarse, se permite calcular la siguiente revisión. (5) No se generan necesidades sin una cita inicial activa, para seguimientos anulados o una vez completado el número de repeticiones. (6) Una solicitud derivada anulada permanece en el historial del seguimiento y cuenta como una repetición consumida: el temporizador no la vuelve a generar y continúa con la fecha siguiente. (propuesta)
+
+Alternativas: crear citas directamente, crear una cola independiente de necesidades o repetir desde la fecha de prescripción.
+
+Motivo: reutilizar `SolicitudPrueba` y `CitasRepositorio` permite que el temporizador delegue la asignación posterior en CU25, sin modificar citas existentes ni crear estado duplicado.
+
+Consecuencias: se incorpora `NecesidadesCitasService` en el servidor y el temporizador invoca su generación con la fecha/hora actual.
+
+Pendiente de ratificación formal del equipo.
+
 ## D-071 · Versiones -SNAPSHOT en develop y releases por main
 Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-003
 Contexto: la profesora ha revisado el versionado. Las releases de iteración eran etiquetas sobre `develop` (salvo la `v0.3.0`, `main` no había recibido ninguna), los módulos tenían versiones cerradas en `develop` y el `pom.xml` raíz seguía en `0.4.0-SNAPSHOT`.
@@ -676,3 +693,24 @@ Alternativas: integrar una HCE real; guardar localmente los informes recibidos; 
 Motivo: permite probar el intercambio reutilizando los informes existentes y el catálogo de CU42, sin depender de un sistema hospitalario real ni duplicar datos clínicos.
 Consecuencias: una integración real requerirá acordar el protocolo, la autenticación y la seguridad de la comunicación.
 Pendiente de acordar: la ratificación del equipo y el contrato para conectar con una HCE real.
+
+## D-075 · Generación de recordatorios automáticos (CU49)
+Fecha: 11/12/2026 · It. 14 · Acta: pendiente · Issue: #329 (padre) y #330 (servidor) · Relacionada con D-024, D-047 y D-070
+Contexto: RF49 pide que el temporizador genere recordatorios automáticos, pero no dice de qué, cuándo ni cómo llegan al paciente. D-047 (CU05) dejó pendiente el origen de las notificaciones.
+Decisión: (1) El temporizador genera un recordatorio para cada cita `PROGRAMADA` o `CONFIRMADA` que empieza en las próximas 24 horas; las canceladas, realizadas o pasadas no lo reciben. (2) El recordatorio es una notificación de CU05 para el paciente de la cita, con su fecha y hora y sin datos clínicos. (3) Cada cita recibe como máximo un recordatorio; las citas avisadas se guardan en memoria (D-024). (4) El temporizador se ejecuta al arrancar el servidor y después cada hora, como el de CU50 (D-070). (5) Solo tiene parte de servidor y no tiene ruta HTTP: el paciente lo ve con `GET /notificaciones`. (propuesta)
+Alternativas: avisar por correo o SMS; enviar varios recordatorios por cita; crear una entidad de recordatorio aparte.
+Motivo: reutilizar las notificaciones de CU05 hace que el paciente vea los recordatorios sin cambiar el cliente, y resuelve el origen de las notificaciones pendiente en D-047.
+Consecuencias: al reiniciar el servidor se pierde el registro de citas avisadas, así que una cita próxima podría recibir un segundo recordatorio. El repositorio de notificaciones de CU05 asigna un id a las notificaciones que llegan con id 0. El aviso por correo o SMS queda fuera del alcance.
+Pendiente de acordar: la ratificación del equipo y si la antelación de 24 horas es la adecuada.
+
+
+
+
+## D-076 · Alcance de los diagramas de análisis y diseño (10 casos de uso principales)
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-022 y D-052
+Contexto: la profesora ha pedido, para cada caso de uso o por lo menos para los principales, el diagrama de clases de análisis y el de secuencia del diseño. La wiki solo tenía los diagramas de casos de uso (D-052) y quedan cinco días para la entrega del 15/12/2026.
+Decisión: (1) Se hacen el diagrama de clases de análisis y el de secuencia de diseño solo de 10 casos de uso: CU22, CU11, CU13, CU14, CU29, CU02, CU03, CU19, CU18 y CU15. (2) Se eligen los que recorren el proceso principal del servicio, desde el alta del paciente hasta el informe de la prueba, y que están implementados de extremo a extremo (pantalla, servicio HTTP, servidor y repositorio). (3) Los diagramas de secuencia usan las clases y los métodos reales del código y muestran el camino principal y los errores más relevantes, no todas las excepciones. (4) Se escriben en Mermaid en la página [Análisis y diseño](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/An%C3%A1lisis-y-dise%C3%B1o) de la wiki, igual que los diagramas de D-052.
+Alternativas: dibujar los diagramas de los 50 casos de uso; dibujar solo el diagrama de secuencia; hacerlos con Visual Paradigm y exportarlos como imagen.
+Motivo: el plazo no permite documentar los 50 casos, y la mayoría repite el mismo patrón (pantalla, servicio HTTP, servidor y repositorio en memoria, D-022 y D-024), así que estos 10 cubren las variantes: alta con validación, modificación y anulación según el estado, agenda y huecos, citas del paciente, realización de la prueba, imágenes e informes.
+Consecuencias: el resto de casos de uso no tiene diagrama de análisis ni de diseño. Si se amplía, los nuevos diagramas se añaden a la misma página y se actualiza esta decisión.
+Pendiente de ratificación formal del equipo.

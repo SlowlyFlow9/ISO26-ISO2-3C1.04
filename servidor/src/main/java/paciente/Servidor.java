@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -98,12 +101,16 @@ import notificacion.NotificacionesRepositorioMemoria;
 import notificacion.NotificacionesService;
 import notificacion.NotificacionesServiceImpl;
 import notificacion.NotificacionesServidorHttp;
+import notificacion.RecordatoriosRepositorioMemoria;
+import notificacion.RecordatoriosServiceImpl;
+import notificacion.TemporizadorRecordatorios;
 import solicitud.SolicitudesRepositorioMemoria;
 import solicitud.SolicitudesService;
 import solicitud.SolicitudesServiceImpl;
 import solicitud.SolicitudesServidorHttp;
 import solicitud.EstadisticasSolicitudesServiceImpl;
 import solicitud.EstadisticasSolicitudesServidorHttp;
+import solicitud.TemporizadorNecesidadesCitas;
 // CU09: pruebas de seguimiento del paciente.
 import solicitud.SeguimientosServiceImpl;
 import solicitud.SeguimientosServidorHttp;
@@ -566,6 +573,14 @@ public class Servidor {
                         servicioCitas)
         );
 
+        // CU50: temporizador de necesidades de citas periódicas.
+        TemporizadorNecesidadesCitas temporizador =
+                new TemporizadorNecesidadesCitas(
+                        new solicitud.NecesidadesCitasServiceImpl(
+                                solicitudes,
+                                citas));
+        temporizador.iniciar();
+
         // CU36: registrar la configuracion de politicas de citacion
         NotificacionesServidorHttp.registrar(
                 http,
@@ -577,6 +592,15 @@ public class Servidor {
                 http,
                 servicioPoliticaCita
         );
+
+        // CU49: temporizador de recordatorios automáticos (al arrancar y cada hora).
+        TemporizadorRecordatorios temporizadorRecordatorios =
+                new TemporizadorRecordatorios(
+                        new RecordatoriosServiceImpl(
+                                citas,
+                                notificaciones,
+                                new RecordatoriosRepositorioMemoria()));
+        temporizadorRecordatorios.iniciar();
 
         System.out.println(
                 "Servidor escuchando en http://localhost:" + puerto);
@@ -597,6 +621,8 @@ public class Servidor {
         System.out.println("/citas/{id}/realizar");
         System.out.println("/citas/{id}/incidencias");
         System.out.println("/notificaciones");
+        System.out.println("CU49: recordatorios automáticos de citas cada "
+                + TemporizadorRecordatorios.PERIODO_MINUTOS + " minutos");
         System.out.println("/citas/{id}/cancelar");
         System.out.println("/citas/huecos-libres");
         System.out.println("/citas/{id}/cambiar");
