@@ -5,6 +5,8 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
@@ -31,12 +33,16 @@ public class PantallaProtocolosPrueba extends JFrame {
     private final Usuario usuario;
     private final List<TipoPruebaOpcion> tiposPrueba;
 
+    private final Consumer<String> mostrarMensaje;
+    private final Consumer<String> mostrarError;
+    private final IntSupplier confirmarDesactivacion;
+
     private final JComboBox<TipoPruebaOpcion> filtroTipo =
             new JComboBox<>();
 
     private final JComboBox<String> filtroEstado =
             new JComboBox<>(
-                    new String[] {
+                    new String[]{
                             "Todos",
                             "Activos",
                             "Inactivos"
@@ -53,26 +59,16 @@ public class PantallaProtocolosPrueba extends JFrame {
 
     private Long idEnEdicion;
 
-    private final JTextField nombre =
-            new JTextField(20);
-
-    private final JTextField descripcion =
-            new JTextField(20);
+    private final JTextField nombre = new JTextField(20);
+    private final JTextField descripcion = new JTextField(20);
 
     private final JComboBox<TipoPruebaOpcion> tipo =
             new JComboBox<>();
 
-    private final JTextField instrucciones =
-            new JTextField(20);
-
-    private final JCheckBox contraste =
-            new JCheckBox();
-
-    private final JCheckBox consentimiento =
-            new JCheckBox();
-
-    private final JTextField seguridad =
-            new JTextField(20);
+    private final JTextField instrucciones = new JTextField(20);
+    private final JCheckBox contraste = new JCheckBox();
+    private final JCheckBox consentimiento = new JCheckBox();
+    private final JTextField seguridad = new JTextField(20);
 
     private final JButton nuevo =
             new JButton("Nuevo protocolo");
@@ -88,11 +84,65 @@ public class PantallaProtocolosPrueba extends JFrame {
             Usuario usuario,
             List<TipoPruebaOpcion> tiposPrueba) {
 
+        this(servicio, usuario, tiposPrueba, null, null, null);
+    }
+
+    // Permite sustituir los diálogos durante las pruebas.
+    PantallaProtocolosPrueba(
+            ProtocolosPruebaService servicio,
+            Usuario usuario,
+            List<TipoPruebaOpcion> tiposPrueba,
+            Consumer<String> mostrarMensaje,
+            Consumer<String> mostrarError,
+            IntSupplier confirmarDesactivacion) {
+
         super("Gestión de protocolos de pruebas");
 
         this.servicio = servicio;
         this.usuario = usuario;
         this.tiposPrueba = tiposPrueba;
+
+        this.mostrarMensaje = mostrarMensaje != null
+                ? mostrarMensaje
+                : texto -> JOptionPane.showMessageDialog(
+                        this,
+                        texto,
+                        "Gestión de protocolos",
+                        JOptionPane.INFORMATION_MESSAGE);
+
+        this.mostrarError = mostrarError != null
+                ? mostrarError
+                : texto -> JOptionPane.showMessageDialog(
+                        this,
+                        texto,
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+
+        this.confirmarDesactivacion =
+                confirmarDesactivacion != null
+                ? confirmarDesactivacion
+                : () -> JOptionPane.showConfirmDialog(
+                        this,
+                        "¿Seguro que quieres desactivar este protocolo?",
+                        "Confirmar desactivación",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.WARNING_MESSAGE);
+
+        filtroTipo.setName("filtroTipo");
+        filtroEstado.setName("filtroEstado");
+        lista.setName("listaProtocolos");
+
+        nombre.setName("nombre");
+        descripcion.setName("descripcion");
+        tipo.setName("tipo");
+        instrucciones.setName("instrucciones");
+        contraste.setName("contraste");
+        consentimiento.setName("consentimiento");
+        seguridad.setName("seguridad");
+
+        nuevo.setName("nuevo");
+        guardar.setName("guardar");
+        desactivar.setName("desactivar");
 
         prepararTipos();
 
@@ -106,6 +156,8 @@ public class PantallaProtocolosPrueba extends JFrame {
         filtros.add(filtroEstado);
 
         JButton filtrar = new JButton("Filtrar");
+
+        filtrar.setName("filtrar");
         filtrar.addActionListener(e -> cargarListado());
 
         filtros.add(filtrar);
@@ -116,6 +168,7 @@ public class PantallaProtocolosPrueba extends JFrame {
         lista.setVisibleRowCount(8);
 
         lista.addListSelectionListener(e -> {
+
             if (!e.getValueIsAdjusting()) {
                 cargarSeleccionado();
             }
@@ -130,21 +183,17 @@ public class PantallaProtocolosPrueba extends JFrame {
         formulario.add(new JLabel("Tipo de prueba *"));
         formulario.add(tipo);
 
-        campo(
-                formulario,
+        campo(formulario,
                 "Instrucciones de realización",
                 instrucciones);
 
         formulario.add(new JLabel("Requiere contraste"));
         formulario.add(contraste);
 
-        formulario.add(
-                new JLabel("Requiere consentimiento"));
-
+        formulario.add(new JLabel("Requiere consentimiento"));
         formulario.add(consentimiento);
 
-        campo(
-                formulario,
+        campo(formulario,
                 "Requisitos de seguridad",
                 seguridad);
 
@@ -159,8 +208,7 @@ public class PantallaProtocolosPrueba extends JFrame {
         botones.add(guardar);
         botones.add(desactivar);
 
-        boolean administrador =
-                puedeGestionar(usuario);
+        boolean administrador = puedeGestionar(usuario);
 
         nuevo.setVisible(administrador);
         guardar.setVisible(administrador);
@@ -169,18 +217,14 @@ public class PantallaProtocolosPrueba extends JFrame {
         JPanel centro =
                 new JPanel(new BorderLayout(8, 8));
 
-        centro.add(
-                new JScrollPane(lista),
-                BorderLayout.WEST);
-
+        centro.add(new JScrollPane(lista), BorderLayout.WEST);
         centro.add(formulario, BorderLayout.CENTER);
 
         JPanel principal =
                 new JPanel(new BorderLayout(8, 8));
 
         principal.setBorder(
-                BorderFactory.createEmptyBorder(
-                        10, 10, 10, 10));
+                BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         principal.add(filtros, BorderLayout.NORTH);
         principal.add(centro, BorderLayout.CENTER);
@@ -199,10 +243,7 @@ public class PantallaProtocolosPrueba extends JFrame {
     private void prepararTipos() {
 
         filtroTipo.addItem(
-                new TipoPruebaOpcion(
-                        null,
-                        "Todos",
-                        true));
+                new TipoPruebaOpcion(null, "Todos", true));
 
         for (TipoPruebaOpcion t : tiposPrueba) {
 
@@ -217,13 +258,11 @@ public class PantallaProtocolosPrueba extends JFrame {
     private void cargarListado() {
 
         TipoPruebaOpcion seleccionado =
-                (TipoPruebaOpcion)
-                        filtroTipo.getSelectedItem();
+                (TipoPruebaOpcion) filtroTipo.getSelectedItem();
 
-        Long tipoId =
-                seleccionado == null
-                        ? null
-                        : seleccionado.id();
+        Long tipoId = seleccionado == null
+                ? null
+                : seleccionado.id();
 
         Boolean activo = null;
 
@@ -235,11 +274,10 @@ public class PantallaProtocolosPrueba extends JFrame {
             activo = false;
         }
 
-        resultados =
-                servicio.listar(
-                        usuario,
-                        tipoId,
-                        activo);
+        resultados = servicio.listar(
+                usuario,
+                tipoId,
+                activo);
 
         modeloLista.clear();
 
@@ -264,11 +302,11 @@ public class PantallaProtocolosPrueba extends JFrame {
 
         nombre.setText(texto(p.getNombre()));
         descripcion.setText(texto(p.getDescripcion()));
+
         instrucciones.setText(
                 texto(p.getInstruccionesRealizacion()));
 
-        contraste.setSelected(
-                p.isRequiereContraste());
+        contraste.setSelected(p.isRequiereContraste());
 
         consentimiento.setSelected(
                 p.isRequiereConsentimiento());
@@ -279,11 +317,11 @@ public class PantallaProtocolosPrueba extends JFrame {
         seleccionarTipo(p.getTipoPruebaId());
 
         desactivar.setEnabled(
-                puedeGestionar(usuario)
-                        && p.isActivo());
+                puedeGestionar(usuario) && p.isActivo());
     }
 
     private void nuevo() {
+
         lista.clearSelection();
         limpiarFormulario();
         nombre.requestFocus();
@@ -297,6 +335,7 @@ public class PantallaProtocolosPrueba extends JFrame {
                 ValidadorProtocoloPrueba.validar(datos);
 
         if (!errores.isEmpty()) {
+
             error(String.join("\n", errores));
             return;
         }
@@ -307,8 +346,7 @@ public class PantallaProtocolosPrueba extends JFrame {
 
                 servicio.crear(usuario, datos);
 
-                mensaje(
-                        "Protocolo creado correctamente");
+                mensaje("Protocolo creado correctamente");
 
             } else {
 
@@ -317,17 +355,14 @@ public class PantallaProtocolosPrueba extends JFrame {
                         idEnEdicion,
                         datos);
 
-                mensaje(
-                        "Protocolo modificado correctamente");
+                mensaje("Protocolo modificado correctamente");
             }
 
             cargarListado();
 
         } catch (DatosProtocoloInvalidosException ex) {
 
-            error(String.join(
-                    "\n",
-                    ex.getErrores()));
+            error(String.join("\n", ex.getErrores()));
 
         } catch (SinPermisoException
                  | TipoPruebaNoEncontradoException
@@ -343,13 +378,7 @@ public class PantallaProtocolosPrueba extends JFrame {
             return;
         }
 
-        int respuesta =
-                JOptionPane.showConfirmDialog(
-                        this,
-                        "¿Seguro que quieres desactivar este protocolo?",
-                        "Confirmar desactivación",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane.WARNING_MESSAGE);
+        int respuesta = confirmarDesactivacion.getAsInt();
 
         if (respuesta != JOptionPane.YES_OPTION) {
             return;
@@ -357,12 +386,9 @@ public class PantallaProtocolosPrueba extends JFrame {
 
         try {
 
-            servicio.desactivar(
-                    usuario,
-                    idEnEdicion);
+            servicio.desactivar(usuario, idEnEdicion);
 
-            mensaje(
-                    "Protocolo desactivado correctamente");
+            mensaje("Protocolo desactivado correctamente");
 
             cargarListado();
 
@@ -381,8 +407,7 @@ public class PantallaProtocolosPrueba extends JFrame {
         p.setDescripcion(descripcion.getText());
 
         TipoPruebaOpcion seleccion =
-                (TipoPruebaOpcion)
-                        tipo.getSelectedItem();
+                (TipoPruebaOpcion) tipo.getSelectedItem();
 
         if (seleccion != null) {
             p.setTipoPruebaId(seleccion.id());
@@ -426,10 +451,10 @@ public class PantallaProtocolosPrueba extends JFrame {
 
         for (int i = 0; i < tipo.getItemCount(); i++) {
 
-            TipoPruebaOpcion opcion =
-                    tipo.getItemAt(i);
+            TipoPruebaOpcion opcion = tipo.getItemAt(i);
 
             if (opcion.id().equals(id)) {
+
                 tipo.setSelectedIndex(i);
                 return;
             }
@@ -442,9 +467,7 @@ public class PantallaProtocolosPrueba extends JFrame {
                 + " | "
                 + nombreTipo(p.getTipoPruebaId())
                 + " | "
-                + (p.isActivo()
-                        ? "Activo"
-                        : "Inactivo");
+                + (p.isActivo() ? "Activo" : "Inactivo");
     }
 
     private String nombreTipo(Long id) {
@@ -469,29 +492,21 @@ public class PantallaProtocolosPrueba extends JFrame {
     }
 
     private static String texto(String texto) {
+
         return texto == null ? "" : texto;
     }
 
-    private void mensaje(String mensaje) {
+    private void mensaje(String texto) {
 
-        JOptionPane.showMessageDialog(
-                this,
-                mensaje,
-                "Gestión de protocolos",
-                JOptionPane.INFORMATION_MESSAGE);
+        mostrarMensaje.accept(texto);
     }
 
-    private void error(String mensaje) {
+    private void error(String texto) {
 
-        JOptionPane.showMessageDialog(
-                this,
-                mensaje,
-                "Error",
-                JOptionPane.ERROR_MESSAGE);
+        mostrarError.accept(texto);
     }
 
-    public static boolean puedeGestionar(
-            Usuario usuario) {
+    public static boolean puedeGestionar(Usuario usuario) {
 
         return usuario != null
                 && usuario.rol() == Rol.ADMINISTRADOR;
@@ -499,27 +514,19 @@ public class PantallaProtocolosPrueba extends JFrame {
 
     public static void main(String[] args) {
 
-        Usuario usuario =
-                new Usuario(
-                        System.getProperty("user.name"),
-                        Rol.ADMINISTRADOR);
+        Usuario usuario = new Usuario(
+                System.getProperty("user.name"),
+                Rol.ADMINISTRADOR);
 
-        List<TipoPruebaOpcion> tipos =
-                List.of(
-                        new TipoPruebaOpcion(
-                                1L,
-                                "Radiografía",
-                                true),
+        List<TipoPruebaOpcion> tipos = List.of(
+                new TipoPruebaOpcion(
+                        1L, "Radiografía", true),
 
-                        new TipoPruebaOpcion(
-                                2L,
-                                "TAC",
-                                true),
+                new TipoPruebaOpcion(
+                        2L, "TAC", true),
 
-                        new TipoPruebaOpcion(
-                                3L,
-                                "Resonancia magnética",
-                                true));
+                new TipoPruebaOpcion(
+                        3L, "Resonancia magnética", true));
 
         ProtocolosPruebaService servicio =
                 new ProtocolosPruebaServiceSimulado(

@@ -1,0 +1,8 @@
+# Quién aprueba los cambios más sensibles: el coordinador (SlowlyFlow9) o el secretario (CarlosLM11).
+# Cualquier otra PR la aprueba al menos otra persona del equipo (ver README, "Revisión y aprobación").
+/.github/          @SlowlyFlow9 @CarlosLM11
+/pom.xml           @SlowlyFlow9 @CarlosLM11
+/servidor/pom.xml  @SlowlyFlow9 @CarlosLM11
+/cliente/pom.xml   @SlowlyFlow9 @CarlosLM11
+/DECISIONS.md      @SlowlyFlow9 @CarlosLM11
+/CLAUDE.md         @SlowlyFlow9 @CarlosLM11

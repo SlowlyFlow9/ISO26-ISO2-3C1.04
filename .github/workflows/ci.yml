@@ -1,0 +1,73 @@
+name: CI
+
+# Compila y ejecuta todas las pruebas de los dos módulos en cada PR hacia develop o main
+# y en cada merge. Falla si algún test falla o si la cobertura de líneas baja del 75 %.
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Algunos tests de Swing abren ventanas reales; xvfb da una pantalla virtual.
+      - name: Compilar y probar
+        run: xvfb-run -a mvn -B clean verify
+
+      - name: Guardar informes de pruebas y cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes
+          path: |
+            servidor/target/surefire-reports
+            cliente/target/surefire-reports
+            servidor/target/site/jacoco
+            cliente/target/site/jacoco
+          if-no-files-found: ignore
+
+  # Aviso (no bloquea el merge), D-071: en develop los tres pom llevan -SNAPSHOT y a main
+  # solo llegan versiones cerradas. La PR de vuelta de una release a develop no se comprueba.
+  version-del-modulo:
+    name: version-del-modulo
+    if: >-
+      github.event_name == 'pull_request' &&
+      !(github.base_ref == 'develop' && (github.head_ref == 'main' || startsWith(github.head_ref, 'release/')))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar las versiones de los pom
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          fallo=0
+          for pom in pom.xml servidor/pom.xml cliente/pom.xml; do
+            if [ "$pom" = pom.xml ]; then
+              version=$(grep -m1 '<version>' "$pom")
+            else
+              version=$(sed -n '/<\/parent>/,$p' "$pom" | grep -m1 '<version>')
+            fi
+            version=$(echo "$version" | sed -E 's/.*<version>(.*)<\/version>.*/\1/')
+            case "$BASE:$version" in
+              develop:*-SNAPSHOT) echo "$pom: $version" ;;
+              develop:*) echo "::error::$pom tiene la versión $version; en develop debe acabar en -SNAPSHOT."; fallo=1 ;;
+              main:*-SNAPSHOT) echo "::error::$pom tiene la versión $version; a main no puede llegar un -SNAPSHOT."; fallo=1 ;;
+              *) echo "$pom: $version" ;;
+            esac
+          done
+          exit $fallo
