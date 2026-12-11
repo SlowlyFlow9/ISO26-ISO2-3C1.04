@@ -592,6 +592,7 @@ Motivo: separar auditoría de lecturas (CU41) de auditoría de modificaciones (C
 Consecuencias: se registran las respuestas 2xx y 403 de las rutas clínicas; el acceso al propio historial queda excluido para evitar autorregistro. Esta solución no proporciona evidencia resistente a manipulación mientras la identidad y el almacenamiento sigan siendo provisionales.
 Pendiente de ratificación formal del equipo.
 
+
 ## D-065 · Catálogo de configuración de sistemas hospitalarios (CU42)
 Fecha: 07/12/2026 · It. 12 · Acta: pendiente · Issue: #286 (padre), #287 (servidor) y #288 (cliente) · Relacionada con D-016, D-022 y D-024
 Contexto: CU42 permite al Administrador configurar otros sistemas hospitalarios, pero el alcance no define qué datos se conservan ni si se realizan conexiones externas.
@@ -643,6 +644,22 @@ Motivo: cumple el caso de uso reutilizando el catálogo de CU42 y la forma de in
 Consecuencias: el resto de rutas siguen confiando en el rol declarado, así que la limitación de D-023 se mantiene. Una conexión real requerirá HTTPS y acordar el protocolo.
 Pendiente de acordar: si las demás rutas deben exigir una identidad validada por el SSO.
 
+## D-070 · Generación automática de necesidades de citas periódicas (CU50)
+
+Fecha: 10/12/2026 · It. 14 · Acta: pendiente · Issue: #320 (padre) y #321 (servidor)
+
+Contexto: RF50 exige que el temporizador genere necesidades de citas periódicas, pero no define cuándo se debe generar una nueva necesidad ni cómo evitar repeticiones.
+
+Decisión: (1) El temporizador genera una solicitud normal `PENDIENTE_CITACION` por cada revisión vencida de un seguimiento, enlazada al seguimiento original mediante `solicitudOrigenId`. (2) La nueva solicitud conserva paciente, médico, tipo de prueba, indicación, justificación y prioridad; no conserva la periodicidad para evitar que se genere como otro seguimiento. (3) La primera necesidad se calcula desde una cita inicial no cancelada del seguimiento. Las siguientes se calculan desde la cita activa de la solicitud derivada. (4) Una necesidad vencida solo se genera una vez mientras la solicitud derivada permanezca pendiente o sin cita; al citarse, se permite calcular la siguiente revisión. (5) No se generan necesidades sin una cita inicial activa, para seguimientos anulados o una vez completado el número de repeticiones. (6) Una solicitud derivada anulada permanece en el historial del seguimiento y cuenta como una repetición consumida: el temporizador no la vuelve a generar y continúa con la fecha siguiente. (propuesta)
+
+Alternativas: crear citas directamente, crear una cola independiente de necesidades o repetir desde la fecha de prescripción.
+
+Motivo: reutilizar `SolicitudPrueba` y `CitasRepositorio` permite que el temporizador delegue la asignación posterior en CU25, sin modificar citas existentes ni crear estado duplicado.
+
+Consecuencias: se incorpora `NecesidadesCitasService` en el servidor y el temporizador invoca su generación con la fecha/hora actual.
+
+Pendiente de ratificación formal del equipo.
+
 ## D-071 · Versiones -SNAPSHOT en develop y releases por main
 Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-003
 Contexto: la profesora ha revisado el versionado. Las releases de iteración eran etiquetas sobre `develop` (salvo la `v0.3.0`, `main` no había recibido ninguna), los módulos tenían versiones cerradas en `develop` y el `pom.xml` raíz seguía en `0.4.0-SNAPSHOT`.
@@ -667,3 +684,12 @@ Decisión: (1) Se utiliza una integración de prueba mediante HTTP/JSON con un s
 Alternativas: realizar una integración bidireccional; utilizar un protocolo hospitalario específico; almacenar los pacientes externos en un repositorio independiente.
 Motivo: reutilizar el modelo de pacientes y el catálogo de sistemas hospitalarios permite comprobar la sincronización sin duplicar información ni introducir dependencias de sistemas hospitalarios reales. La identificación mediante DNI o NIE facilita la correspondencia entre registros.
 Consecuencias: se incorpora un servicio de sincronización en el paquete `integracion` que reutiliza los repositorios y validaciones de pacientes existentes. Se registra la ruta en `Servidor.java`. No se modifica el módulo cliente. Una integración real requerirá acordar el protocolo de comunicación, la identificación de pacientes y los mecanismos de autenticación y seguridad.
+
+## D-074 · Intercambio de informes clínicos con la HCE (CU46)
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #324 (padre) y #325 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
+Contexto: RF46 requiere intercambiar informes clínicos con la Historia Clínica Electrónica (HCE), pero no se dispone de una HCE real ni se especifica un protocolo de integración.
+Decisión: (1) Se utiliza una integración de prueba mediante HTTP/JSON con una HCE configurada en el catálogo de sistemas hospitalarios de CU42; solo se admiten direcciones de 127.0.0.1. (2) Se selecciona una HCE activa de tipo HCE; si hay varias, se elige la de menor identificador. (3) Solo el rol Administrador puede iniciar el intercambio (D-016). (4) Se pueden enviar informes de prueba existentes mediante POST /hce/informes/{informeId}/enviar y consultar los informes remotos de un paciente mediante GET /hce/pacientes/{pacienteId}/informes. (5) Los informes recibidos se devuelven sin persistir y se valida que correspondan al paciente solicitado. (propuesta)
+Alternativas: integrar una HCE real; guardar localmente los informes recibidos; permitir elegir la HCE en cada petición.
+Motivo: permite probar el intercambio reutilizando los informes existentes y el catálogo de CU42, sin depender de un sistema hospitalario real ni duplicar datos clínicos.
+Consecuencias: una integración real requerirá acordar el protocolo, la autenticación y la seguridad de la comunicación.
+Pendiente de acordar: la ratificación del equipo y el contrato para conectar con una HCE real.
