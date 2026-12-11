@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * CU49 - Servidor: registro de citas avisadas y asignación de ids en el repositorio de notificaciones
- * de CU05 (D-024, D-047 y D-073).
+ * de CU05 (D-024, D-047 y D-075).
  */
 class RecordatoriosRepositorioMemoriaTest {
 

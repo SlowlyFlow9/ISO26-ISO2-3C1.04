@@ -31,7 +31,7 @@ import paciente.PacientesServidorHttp;
 
 /**
  * CU49 - Servidor: temporizador de los recordatorios automáticos e integración con las notificaciones
- * de CU05 (D-047, D-070 y D-073).
+ * de CU05 (D-047, D-070 y D-075).
  */
 class TemporizadorRecordatoriosTest {
 

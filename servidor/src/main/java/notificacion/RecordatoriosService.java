@@ -3,7 +3,7 @@ package notificacion;
 import java.time.LocalDateTime;
 
 /**
- * CU49 - Generacion de recordatorios automaticos de las citas proximas (D-073).
+ * CU49 - Generacion de recordatorios automaticos de las citas proximas (D-075).
  * La usa el temporizador del servidor; no tiene ruta HTTP ni control de rol.
  */
 public interface RecordatoriosService {

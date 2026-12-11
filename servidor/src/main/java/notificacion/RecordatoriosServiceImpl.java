@@ -11,12 +11,12 @@ import cita.CitasRepositorio;
 import cita.EstadoCita;
 
 /**
- * CU49 - Implementacion de los recordatorios automaticos (D-073).
+ * CU49 - Implementacion de los recordatorios automaticos (D-075).
  * Lee las citas sin modificarlas y guarda cada recordatorio como notificacion de CU05 (D-047).
  */
 public class RecordatoriosServiceImpl implements RecordatoriosService {
 
-    /** Antelacion con la que se avisa de una cita (D-073). */
+    /** Antelacion con la que se avisa de una cita (D-075). */
     public static final Duration ANTELACION = Duration.ofHours(24);
 
     static final String TITULO = "Recordatorio de cita";

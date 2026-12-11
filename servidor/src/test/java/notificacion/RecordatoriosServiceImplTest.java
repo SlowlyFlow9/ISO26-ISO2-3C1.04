@@ -21,7 +21,7 @@ import cita.CitasRepositorioMemoria;
 import cita.EstadoCita;
 
 /**
- * CU49 - Servidor: reglas de los recordatorios automáticos (D-073).
+ * CU49 - Servidor: reglas de los recordatorios automáticos (D-075).
  *
  * Diseño de los casos (clases de equivalencia, valores límite y conjetura de errores):
  * | Dato            | Recibe recordatorio                   | No recibe recordatorio                         |

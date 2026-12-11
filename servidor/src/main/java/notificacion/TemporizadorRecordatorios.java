@@ -7,7 +7,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
- * CU49 - Temporizador que genera los recordatorios automaticos (D-073): se ejecuta al iniciarse
+ * CU49 - Temporizador que genera los recordatorios automaticos (D-075): se ejecuta al iniciarse
  * y despues cada hora, en un hilo propio que no impide que el servidor termine, como el de CU50 (D-070).
  */
 public class TemporizadorRecordatorios implements AutoCloseable {

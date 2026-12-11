@@ -1,7 +1,7 @@
 package notificacion;
 
 /**
- * CU49 - Registro de las citas que ya tienen recordatorio, para no avisar dos veces (D-073).
+ * CU49 - Registro de las citas que ya tienen recordatorio, para no avisar dos veces (D-075).
  */
 public interface RecordatoriosRepositorio {
 

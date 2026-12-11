@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * CU49 - Citas avisadas en memoria (D-024): se pierden al reiniciar el servidor (D-073).
+ * CU49 - Citas avisadas en memoria (D-024): se pierden al reiniciar el servidor (D-075).
  */
 public class RecordatoriosRepositorioMemoria implements RecordatoriosRepositorio {
 
