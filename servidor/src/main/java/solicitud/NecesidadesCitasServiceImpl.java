@@ -72,6 +72,16 @@ public class NecesidadesCitasServiceImpl implements NecesidadesCitasService {
                     .toList();
 
             for (SolicitudPrueba derivada : derivadas) {
+                // Una anulada consume su repeticion: no se recrea ni detiene la serie.
+                if (derivada.getEstado() == EstadoSolicitud.ANULADA) {
+                    fechaAnterior = sumar(
+                            fechaAnterior,
+                            seguimiento.getIntervalo(),
+                            seguimiento.getUnidad());
+                    repeticion++;
+                    continue;
+                }
+
                 List<Cita> citasDerivada = citas.listarPorSolicitud(
                         derivada.getId()).stream()
                         .filter(CitasRepositorioConEstado::noCancelada)

@@ -119,7 +119,7 @@ class NecesidadesCitasServiceTest {
                 LocalDateTime.of(2026, 10, 10, 9, 0),
                 EstadoCita.REALIZADA);
 
-        LocalDateTime ahora = LocalDateTime.of(2026, 12, 10, 9, 0);
+        LocalDateTime ahora = LocalDateTime.of(2026, 11, 15, 9, 0);
         List<NecesidadCitaPeriodica> necesidades =
                 servicio.generarNecesidadesCitas(ahora);
         assertEquals(1, necesidades.size());
@@ -129,6 +129,13 @@ class NecesidadesCitasServiceTest {
         solicitudes.guardar(generada.conEstado(EstadoSolicitud.ANULADA));
 
         assertTrue(servicio.generarNecesidadesCitas(ahora).isEmpty());
+
+        // La serie sigue en la fecha posterior a la repeticion anulada.
+        List<NecesidadCitaPeriodica> siguientes =
+                servicio.generarNecesidadesCitas(ahora.plusYears(1));
+        assertEquals(1, siguientes.size());
+        assertEquals(LocalDateTime.of(2026, 12, 10, 9, 0),
+                siguientes.get(0).fechaNecesidad());
     }
 
     @Test
