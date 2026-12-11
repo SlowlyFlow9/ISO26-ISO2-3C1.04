@@ -397,7 +397,7 @@ Contexto: la valoración de la profesora (punto 1.4) pide los diagramas de anál
 Decisión: crear en la wiki la página [Diagramas por caso de uso](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/Diagramas-de-casos-de-uso), con un diagrama por cada caso de uso (actor y relaciones «extend») y, al final, los dos diagramas generales. CU01 a CU44 tienen un solo diagrama, porque en el servidor son los mismos casos de uso invocados por la aplicación cliente; CU45 a CU50 se dibujan aparte porque solo existen en el servidor. Los diagramas se escriben en Mermaid dentro de la propia wiki.
 Alternativas: dejar solo los diagramas generales; un diagrama por caso de uso en Visual Paradigm, exportado como imagen; repetir cada diagrama para el servidor y el cliente.
 Motivo: Mermaid es texto, se revisa en el historial de la wiki y se actualiza sin exportar imágenes; no repetir los diagramas evita que el cliente y el servidor se contradigan.
-Consecuencias: la página de requisitos enlaza a la nueva página en lugar de mostrar las imágenes. Si cambia un caso de uso, se actualizan su diagrama y, si procede, los generales.
+Consecuencias: la página de requisitos enlaza a la nueva página en lugar de mostrar las imágenes. Si cambia un caso de uso, se actualizan su diagrama y, si procede, los generales. Los diagramas de clases de análisis y de secuencia de diseño no están en esa página: están en [Análisis y diseño](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/An%C3%A1lisis-y-dise%C3%B1o) y su alcance se recoge en D-076.
 
 ## D-053 · Modelo y almacenamiento de roles (CU38)
 
@@ -702,3 +702,15 @@ Alternativas: avisar por correo o SMS; enviar varios recordatorios por cita; cre
 Motivo: reutilizar las notificaciones de CU05 hace que el paciente vea los recordatorios sin cambiar el cliente, y resuelve el origen de las notificaciones pendiente en D-047.
 Consecuencias: al reiniciar el servidor se pierde el registro de citas avisadas, así que una cita próxima podría recibir un segundo recordatorio. El repositorio de notificaciones de CU05 asigna un id a las notificaciones que llegan con id 0. El aviso por correo o SMS queda fuera del alcance.
 Pendiente de acordar: la ratificación del equipo y si la antelación de 24 horas es la adecuada.
+
+
+
+
+## D-076 · Alcance de los diagramas de análisis y diseño (10 casos de uso principales)
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-022 y D-052
+Contexto: la profesora ha pedido, para cada caso de uso o por lo menos para los principales, el diagrama de clases de análisis y el de secuencia del diseño. La wiki solo tenía los diagramas de casos de uso (D-052) y quedan cinco días para la entrega del 15/12/2026.
+Decisión: (1) Se hacen el diagrama de clases de análisis y el de secuencia de diseño solo de 10 casos de uso: CU22, CU11, CU13, CU14, CU29, CU02, CU03, CU19, CU18 y CU15. (2) Se eligen los que recorren el proceso principal del servicio, desde el alta del paciente hasta el informe de la prueba, y que están implementados de extremo a extremo (pantalla, servicio HTTP, servidor y repositorio). (3) Los diagramas de secuencia usan las clases y los métodos reales del código y muestran el camino principal y los errores más relevantes, no todas las excepciones. (4) Se escriben en Mermaid en la página [Análisis y diseño](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/An%C3%A1lisis-y-dise%C3%B1o) de la wiki, igual que los diagramas de D-052.
+Alternativas: dibujar los diagramas de los 50 casos de uso; dibujar solo el diagrama de secuencia; hacerlos con Visual Paradigm y exportarlos como imagen.
+Motivo: el plazo no permite documentar los 50 casos, y la mayoría repite el mismo patrón (pantalla, servicio HTTP, servidor y repositorio en memoria, D-022 y D-024), así que estos 10 cubren las variantes: alta con validación, modificación y anulación según el estado, agenda y huecos, citas del paciente, realización de la prueba, imágenes e informes.
+Consecuencias: el resto de casos de uso no tiene diagrama de análisis ni de diseño. Si se amplía, los nuevos diagramas se añaden a la misma página y se actualiza esta decisión.
+Pendiente de ratificación formal del equipo.
