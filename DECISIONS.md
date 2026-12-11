@@ -592,6 +592,7 @@ Motivo: separar auditoría de lecturas (CU41) de auditoría de modificaciones (C
 Consecuencias: se registran las respuestas 2xx y 403 de las rutas clínicas; el acceso al propio historial queda excluido para evitar autorregistro. Esta solución no proporciona evidencia resistente a manipulación mientras la identidad y el almacenamiento sigan siendo provisionales.
 Pendiente de ratificación formal del equipo.
 
+
 ## D-065 · Catálogo de configuración de sistemas hospitalarios (CU42)
 Fecha: 07/12/2026 · It. 12 · Acta: pendiente · Issue: #286 (padre), #287 (servidor) y #288 (cliente) · Relacionada con D-016, D-022 y D-024
 Contexto: CU42 permite al Administrador configurar otros sistemas hospitalarios, pero el alcance no define qué datos se conservan ni si se realizan conexiones externas.
@@ -611,19 +612,12 @@ Consecuencias: `ControlAcceso` sigue comprobando el rol en el resto de servicios
 Pendiente de acordar: la ratificación del equipo y cuándo aplicar los permisos en el resto de servicios.
 
 ## D-067 · Generación de informes de cancelaciones de citas (CU32)
-Fecha: 09/12/2026 · It. 11 · Acta: pendiente · Issue: #291 (padre), #292 (servidor) y #293 (cliente) · Relacionada con D-013, D-016, D-022, D-023, D-024 y D-032
-
-Contexto: RF32 requiere generar informes de cancelaciones de citas, pero no especifica el criterio temporal ni los datos del informe. La entidad Cita almacena la fecha programada y su estado, pero no la fecha efectiva de cancelación.
-
-Decisión: (1) Se contabilizan únicamente las citas en estado CANCELADA cuya fecha programada pertenece al intervalo seleccionado, incluyendo ambos límites. (2) El informe devuelve el total de cancelaciones y su desglose por días, ordenado cronológicamente. (3) Los periodos sin cancelaciones devuelven un total de cero y una lista vacía. (4) Solo el rol Personal Administrativo puede generar el informe. (5) Se utiliza GET /reportes/cancelaciones con los parámetros desde y hasta en formato ISO yyyy-MM-dd. (6) No se modifican las citas existentes ni se incluyen datos personales. (propuesta)
-
-Alternativas: almacenar la fecha efectiva de cancelación o crear un repositorio específico de cancelaciones.
-
-Motivo: reutilizar el modelo y repositorio existentes sin modificar la lógica de cancelación de otros casos de uso.
-
-Consecuencias: se amplía CitasRepositorio con una operación de consulta general y se incorpora un servicio de generación de informes mediante HTTP/JSON.
-
-Pendiente de ratificación formal del equipo.
+Fecha: 09/12/2026 · It. 11 · Acta: 11 · Issue: #291 (padre), #292 (servidor) y #293 (cliente) · Relacionada con D-013, D-016, D-022, D-023, D-024 y D-032
+Contexto: RF32 requiere generar informes de cancelaciones de citas, pero las issues no concretan qué citas incluir, qué criterio temporal utilizar ni cómo presentar los resultados. La entidad `Cita` almacena la fecha programada y su estado, pero no la fecha efectiva de cancelación.
+Decisión: (1) El informe consulta las citas existentes sin modificarlas ni crear datos persistentes. Se contabilizan exclusivamente las citas en estado `CANCELADA` cuya fecha programada pertenece al periodo seleccionado. (2) El periodo requiere los parámetros `desde` y `hasta` en formato ISO `yyyy-MM-dd`, con ambos límites inclusivos. (3) El informe devuelve el total de cancelaciones y su desglose por días, ordenado cronológicamente. Los periodos sin cancelaciones devuelven un total de cero y una lista vacía. (4) Solo el rol Personal Administrativo puede generar el informe (D-016). (5) La consulta se expone mediante `GET /reportes/cancelaciones` con HTTP/JSON. La respuesta contiene únicamente datos agregados, sin información personal ni clínica. (propuesta)
+Alternativas: almacenar la fecha efectiva de cancelación; crear un repositorio específico de cancelaciones; devolver información individual de cada cita cancelada.
+Motivo: utilizar la fecha programada permite reutilizar el modelo existente sin modificar la lógica de cancelación de otros casos de uso. El desglose diario facilita el análisis de las cancelaciones sin exponer información personal.
+Consecuencias: se amplía `CitasRepositorio` con una operación de consulta general y se incorporan `CancelacionesService`, `CancelacionesServiceImpl`, `CancelacionesServidorHttp` e `InformeCancelaciones`. El servidor registra la ruta en `Servidor.java` y el cliente consume y muestra el informe mediante el mismo contrato HTTP/JSON.
 
 ## D-068 · Intercambio de estudios e imágenes con el sistema RIS (CU48)
 
@@ -650,6 +644,22 @@ Motivo: cumple el caso de uso reutilizando el catálogo de CU42 y la forma de in
 Consecuencias: el resto de rutas siguen confiando en el rol declarado, así que la limitación de D-023 se mantiene. Una conexión real requerirá HTTPS y acordar el protocolo.
 Pendiente de acordar: si las demás rutas deben exigir una identidad validada por el SSO.
 
+## D-070 · Generación automática de necesidades de citas periódicas (CU50)
+
+Fecha: 10/12/2026 · It. 14 · Acta: pendiente · Issue: #320 (padre) y #321 (servidor)
+
+Contexto: RF50 exige que el temporizador genere necesidades de citas periódicas, pero no define cuándo se debe generar una nueva necesidad ni cómo evitar repeticiones.
+
+Decisión: (1) El temporizador genera una solicitud normal `PENDIENTE_CITACION` por cada revisión vencida de un seguimiento, enlazada al seguimiento original mediante `solicitudOrigenId`. (2) La nueva solicitud conserva paciente, médico, tipo de prueba, indicación, justificación y prioridad; no conserva la periodicidad para evitar que se genere como otro seguimiento. (3) La primera necesidad se calcula desde una cita inicial no cancelada del seguimiento. Las siguientes se calculan desde la cita activa de la solicitud derivada. (4) Una necesidad vencida solo se genera una vez mientras la solicitud derivada permanezca pendiente o sin cita; al citarse, se permite calcular la siguiente revisión. (5) No se generan necesidades sin una cita inicial activa, para seguimientos anulados o una vez completado el número de repeticiones. (6) Una solicitud derivada anulada permanece en el historial del seguimiento y cuenta como una repetición consumida: el temporizador no la vuelve a generar y continúa con la fecha siguiente. (propuesta)
+
+Alternativas: crear citas directamente, crear una cola independiente de necesidades o repetir desde la fecha de prescripción.
+
+Motivo: reutilizar `SolicitudPrueba` y `CitasRepositorio` permite que el temporizador delegue la asignación posterior en CU25, sin modificar citas existentes ni crear estado duplicado.
+
+Consecuencias: se incorpora `NecesidadesCitasService` en el servidor y el temporizador invoca su generación con la fecha/hora actual.
+
+Pendiente de ratificación formal del equipo.
+
 ## D-071 · Versiones -SNAPSHOT en develop y releases por main
 Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-003
 Contexto: la profesora ha revisado el versionado. Las releases de iteración eran etiquetas sobre `develop` (salvo la `v0.3.0`, `main` no había recibido ninguna), los módulos tenían versiones cerradas en `develop` y el `pom.xml` raíz seguía en `0.4.0-SNAPSHOT`.
@@ -657,3 +667,29 @@ Decisión: (1) Cada módulo conserva su propia versión y en `develop` las tres 
 Alternativas: seguir subiendo el minor en cada PR añadiendo `-SNAPSHOT`; borrar las etiquetas antiguas.
 Motivo: una versión por iteración distingue el desarrollo (`-SNAPSHOT`) de lo publicado y evita que dos PR fusionadas a la vez compartan versión.
 Consecuencias: el job `version-del-modulo` del CI pasa a comprobar el `-SNAPSHOT` en `develop` y su ausencia en `main`; cambian la plantilla de PR, el `README` y `CLAUDE.md`. Las PR abiertas que suben una versión deben quitar ese cambio. Se parte de raíz `0.13.0-SNAPSHOT`, servidor `0.21.0-SNAPSHOT` y cliente `0.20.0-SNAPSHOT`.
+
+## D-072 · Auditoría de las actividades de los usuarios (CU40)
+Fecha: 10/12/2026 · It. 12 · Acta: pendiente · Issue: CU40 (padre, servidor y cliente) · Relacionada con D-016, D-017, D-023, D-024 y D-064
+Contexto: D-017 guarda quién y cuándo en cada modificación, pero no hay un registro central de lo que hace cada usuario. D-064 (CU41) ya audita las consultas a datos clínicos y deja las modificaciones para CU40.
+Decisión: (1) Un filtro HTTP añadido a `ServidorHttpAuditable` de CU41 registra en todas las rutas las peticiones `POST` (alta), `PUT` (modificación) y `DELETE` (baja). (2) Cada actividad guarda usuario, rol, fecha del servidor, operación, recurso, id del recurso y resultado: `CORRECTA` (2xx) o `DENEGADA` (403); no guarda el cuerpo de la petición. (3) Los `GET` y las respuestas con otros errores no se registran. (4) Solo el Administrador consulta el registro con `GET /auditoria/actividades`, filtrando por usuario, recurso y fechas; errores 400, 403, 404 y 405. (5) Se guarda en memoria (D-024). (propuesta)
+Alternativas: registrar también las lecturas; guardar los datos modificados; registrar las actividades desde cada servicio.
+Motivo: un filtro común registra todas las modificaciones sin tocar los servicios, y no guardar el contenido evita duplicar datos clínicos.
+Consecuencias: la identidad sigue siendo la declarada en las cabeceras (D-023), así que el registro no es una prueba fiable frente a un cliente malicioso. Los datos se pierden al reiniciar el servidor.
+Pendiente de acordar: la ratificación del equipo y si se registran también las peticiones rechazadas con otros errores (400, 404 y 409).
+
+ ## D-073 · Sincronización de los datos de los pacientes con el Sistema de admisión (CU47)
+Fecha: 10/12/2026 · It. 13 · Acta: 12 · Issue: #326 (padre) y #327 (servidor) · Relacionada con D-013, D-016, D-022, D-023, D-024 y D-065
+Contexto: RF47 requiere sincronizar los datos de los pacientes con el Sistema de admisión, pero las issues no concretan el protocolo de comunicación, los datos intercambiados ni cómo identificar a los pacientes existentes. No se dispone de un sistema de admisión hospitalario real.
+Decisión: (1) Se utiliza una integración de prueba mediante HTTP/JSON con un sistema de admisión local, reutilizando el catálogo de sistemas hospitalarios de CU42. (2) La sincronización consulta los datos demográficos de los pacientes del sistema externo y los incorpora al repositorio existente. (3) Los pacientes se identifican mediante su DNI o NIE, evitando crear registros duplicados. Si el paciente existe, se actualizan los datos permitidos sin modificar su identificador interno ni su estado de alta o baja. (4) Los datos recibidos se validan antes de modificar el repositorio. Los errores de comunicación y las respuestas externas inválidas no deben producir modificaciones parciales. (5) Solo el rol Administrador puede iniciar la sincronización (D-016). (6) La operación se expone mediante `POST /admision/sincronizar` con HTTP/JSON y devuelve un resumen de los pacientes incorporados, actualizados y sin cambios. (7) Solo se utilizan sistemas locales de prueba y datos ficticios. (propuesta)
+Alternativas: realizar una integración bidireccional; utilizar un protocolo hospitalario específico; almacenar los pacientes externos en un repositorio independiente.
+Motivo: reutilizar el modelo de pacientes y el catálogo de sistemas hospitalarios permite comprobar la sincronización sin duplicar información ni introducir dependencias de sistemas hospitalarios reales. La identificación mediante DNI o NIE facilita la correspondencia entre registros.
+Consecuencias: se incorpora un servicio de sincronización en el paquete `integracion` que reutiliza los repositorios y validaciones de pacientes existentes. Se registra la ruta en `Servidor.java`. No se modifica el módulo cliente. Una integración real requerirá acordar el protocolo de comunicación, la identificación de pacientes y los mecanismos de autenticación y seguridad.
+
+## D-074 · Intercambio de informes clínicos con la HCE (CU46)
+Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #324 (padre) y #325 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
+Contexto: RF46 requiere intercambiar informes clínicos con la Historia Clínica Electrónica (HCE), pero no se dispone de una HCE real ni se especifica un protocolo de integración.
+Decisión: (1) Se utiliza una integración de prueba mediante HTTP/JSON con una HCE configurada en el catálogo de sistemas hospitalarios de CU42; solo se admiten direcciones de 127.0.0.1. (2) Se selecciona una HCE activa de tipo HCE; si hay varias, se elige la de menor identificador. (3) Solo el rol Administrador puede iniciar el intercambio (D-016). (4) Se pueden enviar informes de prueba existentes mediante POST /hce/informes/{informeId}/enviar y consultar los informes remotos de un paciente mediante GET /hce/pacientes/{pacienteId}/informes. (5) Los informes recibidos se devuelven sin persistir y se valida que correspondan al paciente solicitado. (propuesta)
+Alternativas: integrar una HCE real; guardar localmente los informes recibidos; permitir elegir la HCE en cada petición.
+Motivo: permite probar el intercambio reutilizando los informes existentes y el catálogo de CU42, sin depender de un sistema hospitalario real ni duplicar datos clínicos.
+Consecuencias: una integración real requerirá acordar el protocolo, la autenticación y la seguridad de la comunicación.
+Pendiente de acordar: la ratificación del equipo y el contrato para conectar con una HCE real.

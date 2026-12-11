@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -107,6 +110,7 @@ import solicitud.SolicitudesServiceImpl;
 import solicitud.SolicitudesServidorHttp;
 import solicitud.EstadisticasSolicitudesServiceImpl;
 import solicitud.EstadisticasSolicitudesServidorHttp;
+import solicitud.TemporizadorNecesidadesCitas;
 // CU09: pruebas de seguimiento del paciente.
 import solicitud.SeguimientosServiceImpl;
 import solicitud.SeguimientosServidorHttp;
@@ -477,6 +481,21 @@ public class Servidor {
                         sistemasHospitalarios,
                         new integracion.SsoClienteHttp()));
 
+        // CU47: sincronizar pacientes con el sistema de admisión.
+        integracion.SincronizacionAdmisionServidorHttp.registrar(
+                http,
+                new integracion.SincronizacionAdmisionService(
+                        sistemasHospitalarios,
+                        pacientes,
+                        new integracion.AdmisionClienteHttp()));
+        // CU46: intercambio de informes clínicos con la HCE.
+        integracion.IntercambioHceServidorHttp.registrar(
+                http,
+                new integracion.IntercambioHceService(
+                        sistemasHospitalarios,
+                        informes,
+                        new integracion.HceClienteHttp()));
+
         // CU42: gestión del catálogo de sistemas hospitalarios.
         SistemasHospitalariosServidorHttp.registrar(
                 http,
@@ -554,6 +573,14 @@ public class Servidor {
                         servicioCitas)
         );
 
+        // CU50: temporizador de necesidades de citas periódicas.
+        TemporizadorNecesidadesCitas temporizador =
+                new TemporizadorNecesidadesCitas(
+                        new solicitud.NecesidadesCitasServiceImpl(
+                                solicitudes,
+                                citas));
+        temporizador.iniciar();
+
         // CU36: registrar la configuracion de politicas de citacion
         NotificacionesServidorHttp.registrar(
                 http,
@@ -625,5 +652,6 @@ public class Servidor {
         System.out.println("/seguimientos/revisiones");
         System.out.println("/estadisticas/globales");
         System.out.println("/reportes/cancelaciones");
+        System.out.println("POST /admision/sincronizar");
     }
 }

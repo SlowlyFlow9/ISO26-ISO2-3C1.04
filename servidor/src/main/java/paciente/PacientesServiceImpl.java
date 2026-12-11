@@ -44,7 +44,7 @@ public class PacientesServiceImpl implements PacientesService {
         return repositorio.guardar(creado);
     }
 
-    private static List<String> validar(Paciente p) {
+    public static List<String> validar(Paciente p) {
         List<String> errores = new ArrayList<>();
         if (vacio(p.getNombre())) errores.add("El nombre es obligatorio");
         if (vacio(p.getApellidos())) errores.add("Los apellidos son obligatorios");
