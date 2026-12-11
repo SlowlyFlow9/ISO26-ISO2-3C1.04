@@ -46,14 +46,13 @@ public class SincronizacionAdmisionService {
         SistemaHospitalario admision = sistemas.todos().stream()
                 .filter(s -> s.activo()
                         && ("ADMISION".equalsIgnoreCase(s.tipo())
-                        || "ADMISIÓN".equalsIgnoreCase(s.tipo())))
+                                || "ADMISIÓN".equalsIgnoreCase(s.tipo())))
                 .min(Comparator.comparingLong(SistemaHospitalario::id))
                 .orElseThrow(() -> new AdmisionException(
                         503,
                         "No hay ningún sistema de admisión activo"));
 
-        List<DatosPacienteAdmision> recibidos =
-                clienteAdmision.consultar(admision);
+        List<DatosPacienteAdmision> recibidos = clienteAdmision.consultar(admision);
 
         synchronized (pacientes) {
 
@@ -69,6 +68,22 @@ public class SincronizacionAdmisionService {
                 Paciente existente = pacientes
                         .buscarPorDni(datos.getDni())
                         .orElse(null);
+
+                //Conservar los datos opcionales existentes cuando admisión no los proporciona
+                if (existente != null) {
+                    if (datos.getEmail() == null) {
+                        datos.setEmail(existente.getEmail());
+                    }
+
+                    if (datos.getDireccion() == null) {
+                        datos.setDireccion(existente.getDireccion());
+                    }
+
+                    if (datos.getNumeroTarjetaSanitaria() == null) {
+                        datos.setNumeroTarjetaSanitaria(
+                                existente.getNumeroTarjetaSanitaria());
+                    }
+                }
 
                 if (existente == null) {
 
@@ -205,7 +220,8 @@ public class SincronizacionAdmisionService {
     private static String limpiar(String texto) {
 
         return texto == null || texto.isBlank()
-                ? null : texto.trim();
+                ? null
+                : texto.trim();
     }
 
     private static AdmisionException datosInvalidos() {
