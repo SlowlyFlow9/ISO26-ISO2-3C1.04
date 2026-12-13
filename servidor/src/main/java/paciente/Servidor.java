@@ -531,6 +531,30 @@ public class Servidor {
         );
 
         // CU01 y CU02: rutas HTTP de citas del paciente.
+        // CU26: agenda médica diaria del personal administrativo (D-077).
+        agenda.AgendasAdministracionServidorHttp.registrar(
+                http,
+                servicioAgendas);
+
+        // CU25, CU33 y CU34: rutas HTTP que usan sus pantallas (D-077).
+        cita.CitasAdministracionServidorHttp.registrar(
+                http,
+                administracionCitas);
+        tipoprueba.TiposPruebaServidorHttp.registrar(
+                http,
+                tipos,
+                tipoId -> (int) citas.todas().stream()
+                        .filter(c -> c.getTipoPruebaId() == tipoId)
+                        .filter(c -> c.getEstado() == EstadoCita.PROGRAMADA
+                                || c.getEstado() == EstadoCita.CONFIRMADA)
+                        .count(),
+                new tipoprueba.RegistroAuditoriaMemoria());
+        protocolo.ProtocolosPruebaServidorHttp.registrar(
+                http,
+                new protocolo.ProtocolosPruebaServiceImpl(
+                        new protocolo.ProtocolosPruebaRepositorioMemoria(),
+                        id -> tipos.buscarPorId(id).isPresent()));
+
         CitasServidorHttp.registrar(
                 http,
                 servicioCitas,

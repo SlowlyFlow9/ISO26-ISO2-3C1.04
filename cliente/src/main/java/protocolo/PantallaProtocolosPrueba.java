@@ -514,28 +514,26 @@ public class PantallaProtocolosPrueba extends JFrame {
 
     public static void main(String[] args) {
 
+        String url = args.length > 0 ? args[0] : "http://localhost:8080";
         Usuario usuario = new Usuario(
                 System.getProperty("user.name"),
                 Rol.ADMINISTRADOR);
 
-        List<TipoPruebaOpcion> tipos = List.of(
-                new TipoPruebaOpcion(
-                        1L, "Radiografía", true),
-
-                new TipoPruebaOpcion(
-                        2L, "TAC", true),
-
-                new TipoPruebaOpcion(
-                        3L, "Resonancia magnética", true));
-
-        ProtocolosPruebaService servicio =
-                new ProtocolosPruebaServiceSimulado(
-                        List.of(1L, 2L, 3L));
-
-        SwingUtilities.invokeLater(
-                () -> new PantallaProtocolosPrueba(
-                        servicio,
-                        usuario,
-                        tipos).setVisible(true));
+        SwingUtilities.invokeLater(() -> {
+            try {
+                List<TipoPruebaOpcion> tipos =
+                        new tipoprueba.TiposPruebaServiceHttp(url, usuario)
+                                .listar(null)
+                                .stream()
+                                .map(t -> new TipoPruebaOpcion(
+                                        t.getId(), t.getNombre(), t.isActivo()))
+                                .toList();
+                new PantallaProtocolosPrueba(
+                        new ProtocolosPruebaServiceHttp(url), usuario, tipos)
+                        .setVisible(true);
+            } catch (tipoprueba.ServicioException e) {
+                javax.swing.JOptionPane.showMessageDialog(null, e.getMessage());
+            }
+        });
     }
 }

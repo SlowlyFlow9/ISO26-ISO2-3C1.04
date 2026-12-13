@@ -714,3 +714,13 @@ Alternativas: dibujar los diagramas de los 50 casos de uso; dibujar solo el diag
 Motivo: el plazo no permite documentar los 50 casos, y la mayoría repite el mismo patrón (pantalla, servicio HTTP, servidor y repositorio en memoria, D-022 y D-024), así que estos 10 cubren las variantes: alta con validación, modificación y anulación según el estado, agenda y huecos, citas del paciente, realización de la prueba, imágenes e informes.
 Consecuencias: el resto de casos de uso no tiene diagrama de análisis ni de diseño. Si se amplía, los nuevos diagramas se añaden a la misma página y se actualiza esta decisión.
 Pendiente de ratificación formal del equipo.
+
+
+## D-077 · Rutas HTTP y clientes de CU25, CU26, CU33 y CU34, y arranque de CU35
+Fecha: 13/12/2026 · It. 14 · Acta: pendiente · Relacionada con D-022, D-023, D-032 y D-070
+Contexto: al revisar la entrega se vio que CU26 y CU35 no tenían forma de arrancar su pantalla y que CU25, CU26, CU33 y CU34 solo funcionaban con datos simulados, porque el servidor no tenía rutas HTTP para ellos (D-032 las dejó pendientes en CU25).
+Decisión: (1) El servidor expone `/citas-administracion` (CU25), `/agendas-medicas` (CU26), `/tipos-prueba` (CU33) y `/protocolos` (CU34), con las cabeceras de D-023, y el cliente tiene un servicio HTTP para cada uno. (2) El servicio de CU25 del servidor gana `listarSolicitudesPendientes` y `listarHuecosLibres`, que el cliente ya usaba. (3) CU33 cuenta como pruebas pendientes las citas `PROGRAMADA` o `CONFIRMADA` de ese tipo; la pantalla avisa y pide confirmación antes de desactivar. (4) Las pantallas de CU25, CU26, CU33, CU34 y CU35 se arrancan contra el servidor, por defecto en `http://localhost:8080`. (5) El temporizador de CU50 registra el fallo de una ejecución y sigue con las siguientes, como el de CU49.
+Alternativas: entregar con las pantallas en datos simulados y documentarlo en el manual.
+Motivo: un caso de uso que no se puede arrancar o que no guarda en el servidor no está terminado en un sistema cliente-servidor.
+Consecuencias: los servicios simulados se conservan para las pruebas. Los protocolos y la auditoría de tipos de prueba se guardan en memoria, como el resto de datos (D-024).
+Pendiente de acordar: la ratificación del equipo.
