@@ -2,6 +2,7 @@ package cita;
 
 import java.util.List;
 
+import solicitud.SolicitudPrueba;
 import agenda.AgendaNoEncontradaException;
 import agenda.HuecoAgendaNoEncontradoException;
 import paciente.PacienteNoEncontradoException;
@@ -70,4 +71,16 @@ public interface CitasAdministracionService {
             long citaId)
             throws SinPermisoException,
             CitaNoEncontradaException;
+
+    /** Solicitudes del paciente que están pendientes de citación. */
+    List<SolicitudPrueba> listarSolicitudesPendientes(
+            Usuario solicitante,
+            long pacienteId)
+            throws SinPermisoException,
+            PacienteNoEncontradoException;
+
+    /** Huecos libres de agendas activas, ordenados por fecha y hora. */
+    List<HuecoDisponible> listarHuecosLibres(
+            Usuario solicitante)
+            throws SinPermisoException;
 }

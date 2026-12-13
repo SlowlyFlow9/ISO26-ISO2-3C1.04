@@ -219,6 +219,43 @@ public class CitasAdministracionServiceImpl
         return buscarCita(citaId).copia();
     }
 
+    @Override
+    public List<solicitud.SolicitudPrueba> listarSolicitudesPendientes(
+            Usuario solicitante,
+            long pacienteId)
+            throws SinPermisoException,
+            PacienteNoEncontradoException {
+
+        exigirPermiso(solicitante);
+
+        if (pacientes.buscarPorId(pacienteId).isEmpty()) {
+            throw new PacienteNoEncontradoException(
+                    "No existe el paciente " + pacienteId);
+        }
+
+        return solicitudes.todas().stream()
+                .filter(s -> s.getPacienteId() == pacienteId)
+                .filter(s -> s.getEstado() == EstadoSolicitud.PENDIENTE_CITACION)
+                .toList();
+    }
+
+    @Override
+    public synchronized List<HuecoDisponible> listarHuecosLibres(
+            Usuario solicitante)
+            throws SinPermisoException {
+
+        exigirPermiso(solicitante);
+
+        return huecosLibres().stream()
+                .map(libre -> new HuecoDisponible(
+                        libre.id(),
+                        libre.fechaHora().toLocalDate(),
+                        libre.fechaHora().toLocalTime(),
+                        huecos.buscarPorId(libre.id()).orElseThrow().getHoraFin(),
+                        libre.medicoId()))
+                .toList();
+    }
+
     // ---------- auxiliares ----------
 
     private void exigirPermiso(Usuario solicitante)

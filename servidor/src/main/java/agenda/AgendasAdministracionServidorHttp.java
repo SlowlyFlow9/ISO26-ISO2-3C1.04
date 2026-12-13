@@ -1,0 +1,88 @@
+package agenda;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
+import com.google.gson.JsonParseException;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import paciente.HttpJson;
+import paciente.SinPermisoException;
+import paciente.Usuario;
+
+/**
+ * CU26 - Rutas HTTP de la agenda médica diaria para el personal administrativo (D-077).
+ *
+ * GET    /agendas-medicas?medicoId=n&fecha=aaaa-mm-dd&activo=true
+ * GET    /agendas-medicas/{id}
+ * POST   /agendas-medicas
+ * PUT    /agendas-medicas/{id}
+ * DELETE /agendas-medicas/{id}
+ */
+public final class AgendasAdministracionServidorHttp {
+
+    private static final String BASE = "/agendas-medicas";
+
+    private AgendasAdministracionServidorHttp() {
+    }
+
+    public static void registrar(HttpServer servidor, AgendasService servicio) {
+        servidor.createContext(BASE, exchange -> {
+            try {
+                atender(exchange, servicio);
+            } catch (SinPermisoException e) {
+                HttpJson.error(exchange, 403, "SIN_PERMISO", e.getMessage());
+            } catch (AgendaNoEncontradaException e) {
+                HttpJson.error(exchange, 404, "NO_ENCONTRADO", e.getMessage());
+            } catch (DatosAgendaInvalidosException | IllegalArgumentException
+                    | JsonParseException | DateTimeParseException e) {
+                HttpJson.error(exchange, 400, "DATOS_INVALIDOS", e.getMessage());
+            }
+        });
+    }
+
+    private static void atender(HttpExchange exchange, AgendasService servicio)
+            throws IOException, SinPermisoException, AgendaNoEncontradaException,
+            DatosAgendaInvalidosException {
+        Usuario usuario = HttpJson.usuario(exchange);
+        String ruta = exchange.getRequestURI().getPath().substring(BASE.length());
+        String metodo = exchange.getRequestMethod();
+
+        if (metodo.equals("GET") && ruta.isEmpty()) {
+            Long medico = null;
+            LocalDate fecha = null;
+            Boolean activo = null;
+            String consulta = exchange.getRequestURI().getQuery();
+            for (String par : consulta == null ? new String[0] : consulta.split("&")) {
+                String[] p = par.split("=", 2);
+                if (p[0].equals("medicoId")) {
+                    medico = Long.valueOf(p[1]);
+                } else if (p[0].equals("fecha")) {
+                    fecha = LocalDate.parse(p[1]);
+                } else if (p[0].equals("activo")) {
+                    activo = Boolean.valueOf(p[1]);
+                }
+            }
+            HttpJson.responder(exchange, 200, servicio.listar(usuario, medico, fecha, activo));
+        } else if (metodo.equals("GET") && ruta.matches("/\\d+")) {
+            HttpJson.responder(exchange, 200, servicio.consultar(usuario, id(ruta)));
+        } else if (metodo.equals("POST") && ruta.isEmpty()) {
+            HttpJson.responder(exchange, 201,
+                    servicio.crear(usuario, HttpJson.leer(exchange, AgendaMedica.class)));
+        } else if (metodo.equals("PUT") && ruta.matches("/\\d+")) {
+            HttpJson.responder(exchange, 200, servicio.modificar(
+                    usuario, id(ruta), HttpJson.leer(exchange, AgendaMedica.class)));
+        } else if (metodo.equals("DELETE") && ruta.matches("/\\d+")) {
+            servicio.eliminar(usuario, id(ruta));
+            HttpJson.responder(exchange, 200, true);
+        } else {
+            HttpJson.error(exchange, 404, "NO_ENCONTRADO", "Ruta desconocida");
+        }
+    }
+
+    private static long id(String ruta) {
+        return Long.parseLong(ruta.substring(1));
+    }
+}

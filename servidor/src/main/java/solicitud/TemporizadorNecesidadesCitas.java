@@ -33,10 +33,19 @@ public class TemporizadorNecesidadesCitas implements AutoCloseable {
         });
 
         executor.scheduleAtFixedRate(
-                () -> servicio.generarNecesidadesCitas(LocalDateTime.now()),
+                this::ejecutar,
                 0,
                 1,
                 TimeUnit.DAYS);
+    }
+
+    // Si una ejecucion falla se registra y las siguientes siguen produciendose.
+    void ejecutar() {
+        try {
+            servicio.generarNecesidadesCitas(LocalDateTime.now());
+        } catch (RuntimeException e) {
+            System.err.println("CU50: fallo al generar las necesidades de citas: " + e);
+        }
     }
 
     @Override
