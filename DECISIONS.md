@@ -401,7 +401,7 @@ Consecuencias: la página de requisitos enlaza a la nueva página en lugar de mo
 
 ## D-053 · Modelo y almacenamiento de roles (CU38)
 
-Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #240, #242, #243
+Fecha: 03/12/2026 · It. 12 · Acta: 13 · Issue: #240, #242, #243
 
 Contexto: CU38 permite al administrador gestionar los roles del
 sistema. Actualmente los roles están definidos mediante el
@@ -433,7 +433,7 @@ del catálogo de roles con CU39 y el control de acceso.
 
 ## D-054 · Comunicación y permisos de gestión de roles (CU38)
 
-Fecha: 03/12/2026 · It. 12 · Acta: pendiente · Issue: #240, #242, #243
+Fecha: 03/12/2026 · It. 12 · Acta: 13 · Issue: #240, #242, #243
 
 Contexto: el cliente necesita comunicarse con el servicio
 de gestión de roles del servidor.
@@ -462,7 +462,7 @@ Pendiente de acordar: ratificación formal del equipo.
 
 ## D-055 · Modelo y generación de reportes de uso (CU44)
 
-Fecha: 03/12/2026 · It. 11 · Acta: pendiente · Issue: #241, #244, #245
+Fecha: 03/12/2026 · It. 11 · Acta: 13 · Issue: #241, #244, #245
 
 Contexto: CU44 permite al administrador generar reportes
 sobre la utilización del sistema durante un periodo.
@@ -495,7 +495,7 @@ de indicadores en coordinación con CU40, CU41 y CU43.
 
 ## D-056 · Comunicación y permisos de reportes de uso (CU44)
 
-Fecha: 03/12/2026 · It. 11 · Acta: pendiente · Issue: #241, #244, #245
+Fecha: 03/12/2026 · It. 11 · Acta: 13 · Issue: #241, #244, #245
 
 Contexto: el cliente necesita solicitar reportes de uso
 al servidor.
@@ -525,7 +525,7 @@ ReportesUsoServiceImpl y ReportesUsoServidorHttp.
 Pendiente de acordar: ratificación formal del equipo.
 
 ## D-057 · Encuesta de satisfacción del paciente (CU08)
-Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #250 (padre), #251 (servidor) y #252 (cliente) · Relacionada con D-016, D-023, D-024 y CU01, CU06 y CU19
+Fecha: 04/12/2026 · It. 10 · Acta: 12 · Issue: #250 (padre), #251 (servidor) y #252 (cliente) · Relacionada con D-016, D-023, D-024 y CU01, CU06 y CU19
 Contexto: CU08 permite al paciente valorar su experiencia. Hay que fijar qué se puede valorar, qué datos tiene una encuesta y cuántas veces se puede responder.
 Decisión: (1) Solo el rol Paciente responde encuestas, y solo sobre sus propias citas (D-016 y D-023). (2) Se valora una cita en estado `REALIZADA`, y cada cita admite como máximo una encuesta, que no se puede modificar. (3) La encuesta tiene una puntuación entera de 1 a 5, obligatoria, y un comentario opcional de 500 caracteres como máximo; un comentario en blanco se guarda vacío. (4) El servidor asigna el paciente, la fecha y el id. (5) Las encuestas se guardan en un repositorio en memoria (D-024), en el paquete nuevo `encuesta`. (propuesta)
 Alternativas: varias preguntas por encuesta (trato, puntualidad, instalaciones); permitir editar la encuesta; valorar cualquier cita, no solo las realizadas; una encuesta por paciente y no por cita.
@@ -534,7 +534,7 @@ Consecuencias: `EncuestasServiceImpl` reutiliza `CitasService` de CU01 para comp
 Pendiente de acordar: si el personal administrativo o el administrador podrán consultar las encuestas (por ejemplo, en los informes de CU43 o CU44).
 
 ## D-058 · Rutas HTTP de las encuestas de satisfacción (CU08)
-Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #251 (servidor) y #252 (cliente) · Relacionada con D-022, D-023 y D-057
+Fecha: 04/12/2026 · It. 10 · Acta: 12 · Issue: #251 (servidor) y #252 (cliente) · Relacionada con D-022, D-023 y D-057
 Contexto: el cliente necesita listar las pruebas pendientes de valorar y enviar la encuesta por HTTP/JSON (D-022).
 Decisión: (1) Contexto `/encuestas`. (2) `GET /encuestas/pendientes` devuelve las citas realizadas del paciente sin encuesta (200). (3) `POST /encuestas` recibe `citaId`, `puntuacion` y `comentario` y devuelve la encuesta creada (201); se rechaza el cuerpo si incluye `id`, `pacienteId` o `fechaHora`. (4) Errores: 400 datos no válidos, 403 sin permiso o paciente no vinculado, 404 cita inexistente o de otro paciente, 409 cita no realizada o ya valorada, 405 método no permitido y 404 ruta desconocida. (propuesta)
 Alternativas: `POST /citas/{id}/encuesta` dentro del contexto de citas; devolver 422 para las citas no valorables.
@@ -542,7 +542,7 @@ Motivo: un contexto propio evita tocar `CitasServidorHttp`, que es un punto habi
 Consecuencias: `Servidor.java` registra el servicio y las rutas. El cliente de CU08 consume estas dos rutas.
 
 ## D-059 · Consulta de las pruebas de seguimiento por el paciente (CU09)
-Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #255 (padre), #256 (servidor) y #257 (cliente) · Relacionada con D-016, D-022, D-023, D-030 y CU10, CU12, CU13 y CU25
+Fecha: 04/12/2026 · It. 10 · Acta: 12 · Issue: #255 (padre), #256 (servidor) y #257 (cliente) · Relacionada con D-016, D-022, D-023, D-030 y CU10, CU12, CU13 y CU25
 Contexto: RF09 y RF10 solo dicen que el paciente ve «sus pruebas de seguimiento» y «sus revisiones periódicas». D-030 deja a CU09 y CU10 la tarea de mostrar los seguimientos al paciente, pero no reparte el alcance entre los dos.
 Decisión: (1) CU09 muestra las prescripciones de seguimiento del paciente (qué prueba, cada cuánto, cuántas veces y en qué estado); CU10 mostrará el calendario de cada seguimiento (sus citas y las fechas de las revisiones). (2) Un seguimiento es una `SolicitudPrueba` con periodicidad (D-030); no se crea entidad ni repositorio nuevos. (3) Solo el rol Paciente consulta sus seguimientos (D-016 y D-023). (4) No se muestran los seguimientos `ANULADA`, y sí los `PENDIENTE_CITACION`, `CITADA` y `REALIZADA`. (5) El listado se ordena del más reciente al más antiguo por fecha de solicitud y, a igual fecha, por id. (6) Ruta `GET /seguimientos` (D-022), con 200, 403 si el usuario no es paciente o no está vinculado, 405 si el método no está permitido y 404 si la ruta no existe. (propuesta)
 Alternativas: mostrar también los anulados con su motivo; añadir un filtro al `GET /solicitudes` del médico; juntar CU09 y CU10 en una sola pantalla.
@@ -551,7 +551,7 @@ Consecuencias: `SeguimientosServiceImpl` usa `SolicitudesRepositorio.todas()` e 
 Pendiente de acordar: si el paciente debe ver los seguimientos anulados.
 
 ## D-060 · Revisiones periódicas del paciente (CU10)
-Fecha: 04/12/2026 · It. 10 · Acta: pendiente · Issue: #261 (padre), #262 (servidor) y #263 (cliente) · Relacionada con D-022, D-030, D-059 y CU01, CU19 y CU25
+Fecha: 04/12/2026 · It. 10 · Acta: 12 · Issue: #261 (padre), #262 (servidor) y #263 (cliente) · Relacionada con D-022, D-030, D-059 y CU01, CU19 y CU25
 Contexto: D-059 deja a CU10 el calendario de cada seguimiento. Pero CU25 solo crea una cita por solicitud (la pasa a `CITADA`), así que las repeticiones siguientes de un seguimiento no tienen cita en el sistema.
 Decisión: (1) Las revisiones se calculan al consultarlas, sin entidad ni repositorio nuevos: cada seguimiento no anulado del paciente (D-059) genera tantas `RevisionPeriodica` como repeticiones. (2) La revisión 1 es la cita no cancelada de la solicitud (`Cita.solicitudId`): toma su fecha, su id y su estado (`CITADA`, o `REALIZADA` si la cita está realizada); sin cita es `PENDIENTE_CITA` y sin fecha. (3) La revisión k > 1 es `PREVISTA`, con fecha de la revisión 1 + (k − 1) × intervalo en días, semanas o meses, o sin fecha si la revisión 1 no tiene cita. (4) Ruta `GET /seguimientos/revisiones` en el mismo contexto que CU09, con 200, 403 si el usuario no es paciente o no está vinculado y 405 si el método no está permitido. (propuesta)
 Alternativas: crear una cita por cada repetición al citar el seguimiento en CU25; guardar las revisiones en un repositorio propio; tomar la fecha de prescripción como base cuando no hay cita.
@@ -584,7 +584,7 @@ Motivo: filtrar por fecha de solicitud permite analizar la espera de la cohorte 
 Consecuencias: `TiemposEsperaServiceImpl` consulta `SolicitudesRepositorio` y las citas vinculadas a cada solicitud; se añade `listarPorSolicitud` al repositorio de citas. El endpoint y el cliente usan el mismo contrato agregado.
 
 ## D-064 · Auditoría de accesos a datos clínicos (CU41)
-Fecha: 06/12/2026 · It. 12 · Acta: pendiente · Issue: #281 (padre), #282 (servidor) y #283 (cliente) · Relacionada con D-016, D-017, D-022, D-023 y D-024
+Fecha: 06/12/2026 · It. 12 · Acta: 13 · Issue: #281 (padre), #282 (servidor) y #283 (cliente) · Relacionada con D-016, D-017, D-022, D-023 y D-024
 Contexto: CU41 permite al Administrador revisar los accesos a datos clínicos. D-017 registra modificaciones, pero no define la auditoría de consultas ni los datos que debe conservar cada evento.
 Decisión: (1) Se registran las consultas permitidas y denegadas a los recursos clínicos existentes. (2) El evento contiene usuario, rol declarado, fecha/hora del servidor, operación, tipo e identificador técnico del recurso y resultado; no contiene el contenido clínico ni los parámetros de consulta. (3) Solo el rol Administrador puede consultar el historial. (4) Los eventos se conservan en memoria conforme a D-024 y se pierden al reiniciar el servidor. (5) La identidad sigue siendo provisional y declarada por las cabeceras, conforme a D-023, hasta la integración con autenticación real.
 Alternativas: registrar solo modificaciones; guardar datos clínicos en el evento; persistir los registros en una base de datos.
@@ -594,7 +594,7 @@ Pendiente de ratificación formal del equipo.
 
 
 ## D-065 · Catálogo de configuración de sistemas hospitalarios (CU42)
-Fecha: 07/12/2026 · It. 12 · Acta: pendiente · Issue: #286 (padre), #287 (servidor) y #288 (cliente) · Relacionada con D-016, D-022 y D-024
+Fecha: 07/12/2026 · It. 12 · Acta: 13 · Issue: #286 (padre), #287 (servidor) y #288 (cliente) · Relacionada con D-016, D-022 y D-024
 Contexto: CU42 permite al Administrador configurar otros sistemas hospitalarios, pero el alcance no define qué datos se conservan ni si se realizan conexiones externas.
 Decisión: (1) Se administra un catálogo de sistemas hospitalarios con identificador, nombre, tipo, URL y estado activo/inactivo. (2) Solo el Administrador puede consultar, crear y modificar configuraciones. Las nuevas configuraciones se crean activas; la modificación permite cambiar los datos y el estado. (3) La URL debe ser absoluta, usar HTTP o HTTPS y no incluir credenciales, parámetros de consulta ni fragmentos. (4) El catálogo se conserva en memoria conforme a D-024 y se pierde al reiniciar el servidor. (5) Esta iteración no establece conexiones con los sistemas externos ni almacena secretos. (propuesta)
 Alternativas: configurar credenciales o parámetros de conexión; probar o establecer conexiones con los sistemas; persistir el catálogo en una base de datos.
@@ -603,7 +603,7 @@ Consecuencias: se expone el catálogo mediante `/sistemas-hospitalarios`; el cli
 Pendiente de ratificación formal del equipo.
 
 ## D-066 · Gestión de permisos de los roles (CU39)
-Fecha: 09/12/2026 · It. 12 · Acta: pendiente · Issue: CU39 (padre, servidor y cliente) · Relacionada con D-016, D-017, D-023 y D-053
+Fecha: 09/12/2026 · It. 12 · Acta: 13 · Issue: CU39 (padre, servidor y cliente) · Relacionada con D-016, D-017, D-023 y D-053
 Contexto: D-016 dejó para la It. 12 el control basado en permisos, y CU38 (D-053) ya gestiona los roles. Falta definir qué es un permiso y cómo se asigna a un rol.
 Decisión: (1) Los permisos son un catálogo fijo (`Permiso`) con una entrada por operación protegida. (2) Se asignan a los roles de CU38 sustituyendo su conjunto completo; la lista vacía los retira todos. (3) Solo se modifican roles personalizados y activos; los cuatro roles básicos tienen permisos fijos. (4) Cada cambio se guarda en un historial con los permisos anteriores, los nuevos, quién y cuándo (D-017). (5) Solo el Administrador puede gestionarlos. (6) Rutas: `GET /permisos`, `GET` y `PUT /permisos/roles/{rolId}` y `GET /permisos/roles/{rolId}/historial`, con errores 400, 403, 404, 405 y 409. (propuesta)
 Alternativas: crear permisos desde la aplicación; asignarlos de uno en uno; aplicarlos ya en todos los servicios.
@@ -621,7 +621,7 @@ Consecuencias: se amplía `CitasRepositorio` con una operación de consulta gene
 
 ## D-068 · Intercambio de estudios e imágenes con el sistema RIS (CU48)
 
-Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #314, #315 · Relacionada con D-013, D-016, D-022, D-023, D-024, D-043, D-044 y D-065.
+Fecha: 10/12/2026 · It. 13 · Acta: 13 · Issue: #314, #315 · Relacionada con D-013, D-016, D-022, D-023, D-024, D-043, D-044 y D-065.
 
 Contexto: RF48 requiere intercambiar estudios e imágenes con el sistema RIS. No se dispone de un sistema RIS hospitalario real ni de un protocolo de integración específico.
 
@@ -636,7 +636,7 @@ Consecuencias: la integración utiliza HTTP local, limita el tamaño de los mens
 Pendiente de ratificación formal del equipo.
 
 ## D-069 · Validación de la identidad operativa con el Sistema SSO (CU45)
-Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #317 (padre) y #318 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
+Fecha: 10/12/2026 · It. 13 · Acta: 13 · Issue: #317 (padre) y #318 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
 Contexto: RF45 pide validar la identidad operativa a través del Sistema SSO. No se dispone de un SSO hospitalario real ni de su protocolo, y hasta ahora el rol lo declara el cliente (D-023).
 Decisión: (1) Integración de prueba por HTTP/JSON con un SSO local; solo se admite `http://127.0.0.1`. (2) Se usa el primer sistema activo de tipo `SSO` del catálogo de CU42. (3) `POST /sso/validar` recibe `X-Usuario`, `X-Rol` y `Authorization: Bearer <token>`; el servidor consulta `GET {url}/identidad` con ese token, y el SSO responde `usuario` y `rol`. (4) La identidad es válida solo si usuario y rol coinciden exactamente con los declarados. Cualquier rol puede validar la suya. (5) El token no se guarda ni se devuelve, y no se siguen redirecciones. (6) Errores: 400 sin token o mal formado, 401 token rechazado, 403 sin usuario o identidad distinta, 404 ruta inexistente, 405 método no permitido, 502 SSO sin respuesta válida y 503 sin SSO utilizable. (propuesta)
 Alternativas: exigir el token del SSO en todas las rutas; usar un protocolo estándar (OpenID Connect o SAML); dejar elegir el sistema SSO en la petición.
@@ -646,7 +646,7 @@ Pendiente de acordar: si las demás rutas deben exigir una identidad validada po
 
 ## D-070 · Generación automática de necesidades de citas periódicas (CU50)
 
-Fecha: 10/12/2026 · It. 14 · Acta: pendiente · Issue: #320 (padre) y #321 (servidor)
+Fecha: 10/12/2026 · It. 14 · Acta: 13 · Issue: #320 (padre) y #321 (servidor)
 
 Contexto: RF50 exige que el temporizador genere necesidades de citas periódicas, pero no define cuándo se debe generar una nueva necesidad ni cómo evitar repeticiones.
 
@@ -661,7 +661,7 @@ Consecuencias: se incorpora `NecesidadesCitasService` en el servidor y el tempor
 Pendiente de ratificación formal del equipo.
 
 ## D-071 · Versiones -SNAPSHOT en develop y releases por main
-Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-003
+Fecha: 10/12/2026 · It. 13 · Acta: 13 · Relacionada con D-003
 Contexto: la profesora ha revisado el versionado. Las releases de iteración eran etiquetas sobre `develop` (salvo la `v0.3.0`, `main` no había recibido ninguna), los módulos tenían versiones cerradas en `develop` y el `pom.xml` raíz seguía en `0.4.0-SNAPSHOT`.
 Decisión: (1) Cada módulo conserva su propia versión y en `develop` las tres versiones (raíz y módulos) llevan `-SNAPSHOT`. (2) Las versiones suben una vez por iteración, no en cada PR. (3) Cada iteración se cierra desde la It13 con una release por `main`: rama `release/0.N.0`, raíz a `0.N.0`, módulos sin `-SNAPSHOT`, PR a `main`, etiqueta `v0.N.0` en `main`, release de GitHub con las versiones de servidor y cliente, y PR de vuelta a `develop`. (4) Después, en una rama `chore/`, `develop` pasa a `0.(N+1).0-SNAPSHOT` y cada módulo a su siguiente `-SNAPSHOT`. (5) No se ponen más etiquetas en `develop`; las existentes se conservan como marcas de iteración, no como releases.
 Alternativas: seguir subiendo el minor en cada PR añadiendo `-SNAPSHOT`; borrar las etiquetas antiguas.
@@ -669,7 +669,7 @@ Motivo: una versión por iteración distingue el desarrollo (`-SNAPSHOT`) de lo 
 Consecuencias: el job `version-del-modulo` del CI pasa a comprobar el `-SNAPSHOT` en `develop` y su ausencia en `main`; cambian la plantilla de PR, el `README` y `CLAUDE.md`. Las PR abiertas que suben una versión deben quitar ese cambio. Se parte de raíz `0.13.0-SNAPSHOT`, servidor `0.21.0-SNAPSHOT` y cliente `0.20.0-SNAPSHOT`.
 
 ## D-072 · Auditoría de las actividades de los usuarios (CU40)
-Fecha: 10/12/2026 · It. 12 · Acta: pendiente · Issue: CU40 (padre, servidor y cliente) · Relacionada con D-016, D-017, D-023, D-024 y D-064
+Fecha: 10/12/2026 · It. 12 · Acta: 13 · Issue: CU40 (padre, servidor y cliente) · Relacionada con D-016, D-017, D-023, D-024 y D-064
 Contexto: D-017 guarda quién y cuándo en cada modificación, pero no hay un registro central de lo que hace cada usuario. D-064 (CU41) ya audita las consultas a datos clínicos y deja las modificaciones para CU40.
 Decisión: (1) Un filtro HTTP añadido a `ServidorHttpAuditable` de CU41 registra en todas las rutas las peticiones `POST` (alta), `PUT` (modificación) y `DELETE` (baja). (2) Cada actividad guarda usuario, rol, fecha del servidor, operación, recurso, id del recurso y resultado: `CORRECTA` (2xx) o `DENEGADA` (403); no guarda el cuerpo de la petición. (3) Los `GET` y las respuestas con otros errores no se registran. (4) Solo el Administrador consulta el registro con `GET /auditoria/actividades`, filtrando por usuario, recurso y fechas; errores 400, 403, 404 y 405. (5) Se guarda en memoria (D-024). (propuesta)
 Alternativas: registrar también las lecturas; guardar los datos modificados; registrar las actividades desde cada servicio.
@@ -686,7 +686,7 @@ Motivo: reutilizar el modelo de pacientes y el catálogo de sistemas hospitalari
 Consecuencias: se incorpora un servicio de sincronización en el paquete `integracion` que reutiliza los repositorios y validaciones de pacientes existentes. Se registra la ruta en `Servidor.java`. No se modifica el módulo cliente. Una integración real requerirá acordar el protocolo de comunicación, la identificación de pacientes y los mecanismos de autenticación y seguridad.
 
 ## D-074 · Intercambio de informes clínicos con la HCE (CU46)
-Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Issue: #324 (padre) y #325 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
+Fecha: 10/12/2026 · It. 13 · Acta: 13 · Issue: #324 (padre) y #325 (servidor) · Relacionada con D-016, D-022, D-023, D-024 y D-065
 Contexto: RF46 requiere intercambiar informes clínicos con la Historia Clínica Electrónica (HCE), pero no se dispone de una HCE real ni se especifica un protocolo de integración.
 Decisión: (1) Se utiliza una integración de prueba mediante HTTP/JSON con una HCE configurada en el catálogo de sistemas hospitalarios de CU42; solo se admiten direcciones de 127.0.0.1. (2) Se selecciona una HCE activa de tipo HCE; si hay varias, se elige la de menor identificador. (3) Solo el rol Administrador puede iniciar el intercambio (D-016). (4) Se pueden enviar informes de prueba existentes mediante POST /hce/informes/{informeId}/enviar y consultar los informes remotos de un paciente mediante GET /hce/pacientes/{pacienteId}/informes. (5) Los informes recibidos se devuelven sin persistir y se valida que correspondan al paciente solicitado. (propuesta)
 Alternativas: integrar una HCE real; guardar localmente los informes recibidos; permitir elegir la HCE en cada petición.
@@ -695,7 +695,7 @@ Consecuencias: una integración real requerirá acordar el protocolo, la autenti
 Pendiente de acordar: la ratificación del equipo y el contrato para conectar con una HCE real.
 
 ## D-075 · Generación de recordatorios automáticos (CU49)
-Fecha: 11/12/2026 · It. 14 · Acta: pendiente · Issue: #329 (padre) y #330 (servidor) · Relacionada con D-024, D-047 y D-070
+Fecha: 11/12/2026 · It. 14 · Acta: 13 · Issue: #329 (padre) y #330 (servidor) · Relacionada con D-024, D-047 y D-070
 Contexto: RF49 pide que el temporizador genere recordatorios automáticos, pero no dice de qué, cuándo ni cómo llegan al paciente. D-047 (CU05) dejó pendiente el origen de las notificaciones.
 Decisión: (1) El temporizador genera un recordatorio para cada cita `PROGRAMADA` o `CONFIRMADA` que empieza en las próximas 24 horas; las canceladas, realizadas o pasadas no lo reciben. (2) El recordatorio es una notificación de CU05 para el paciente de la cita, con su fecha y hora y sin datos clínicos. (3) Cada cita recibe como máximo un recordatorio; las citas avisadas se guardan en memoria (D-024). (4) El temporizador se ejecuta al arrancar el servidor y después cada hora, como el de CU50 (D-070). (5) Solo tiene parte de servidor y no tiene ruta HTTP: el paciente lo ve con `GET /notificaciones`. (propuesta)
 Alternativas: avisar por correo o SMS; enviar varios recordatorios por cita; crear una entidad de recordatorio aparte.
@@ -707,7 +707,7 @@ Pendiente de acordar: la ratificación del equipo y si la antelación de 24 hora
 
 
 ## D-076 · Alcance de los diagramas de análisis y diseño (10 casos de uso principales)
-Fecha: 10/12/2026 · It. 13 · Acta: pendiente · Relacionada con D-022 y D-052
+Fecha: 10/12/2026 · It. 13 · Acta: 13 · Relacionada con D-022 y D-052
 Contexto: la profesora ha pedido, para cada caso de uso o por lo menos para los principales, el diagrama de clases de análisis y el de secuencia del diseño. La wiki solo tenía los diagramas de casos de uso (D-052) y quedan cinco días para la entrega del 15/12/2026.
 Decisión: (1) Se hacen el diagrama de clases de análisis y el de secuencia de diseño solo de 10 casos de uso: CU22, CU11, CU13, CU14, CU29, CU02, CU03, CU19, CU18 y CU15. (2) Se eligen los que recorren el proceso principal del servicio, desde el alta del paciente hasta el informe de la prueba, y que están implementados de extremo a extremo (pantalla, servicio HTTP, servidor y repositorio). (3) Los diagramas de secuencia usan las clases y los métodos reales del código y muestran el camino principal y los errores más relevantes, no todas las excepciones. (4) Se escriben en Mermaid en la página [Análisis y diseño](https://github.com/SlowlyFlow9/ISO26-ISO2-3C1.04/wiki/An%C3%A1lisis-y-dise%C3%B1o) de la wiki, igual que los diagramas de D-052.
 Alternativas: dibujar los diagramas de los 50 casos de uso; dibujar solo el diagrama de secuencia; hacerlos con Visual Paradigm y exportarlos como imagen.
@@ -717,7 +717,7 @@ Pendiente de ratificación formal del equipo.
 
 
 ## D-077 · Rutas HTTP y clientes de CU25, CU26, CU33 y CU34, y arranque de CU35
-Fecha: 13/12/2026 · It. 14 · Acta: pendiente · Relacionada con D-022, D-023, D-032 y D-070
+Fecha: 13/12/2026 · It. 14 · Acta: 13 · Relacionada con D-022, D-023, D-032 y D-070
 Contexto: al revisar la entrega se vio que CU26 y CU35 no tenían forma de arrancar su pantalla y que CU25, CU26, CU33 y CU34 solo funcionaban con datos simulados, porque el servidor no tenía rutas HTTP para ellos (D-032 las dejó pendientes en CU25).
 Decisión: (1) El servidor expone `/citas-administracion` (CU25), `/agendas-medicas` (CU26), `/tipos-prueba` (CU33) y `/protocolos` (CU34), con las cabeceras de D-023, y el cliente tiene un servicio HTTP para cada uno. (2) El servicio de CU25 del servidor gana `listarSolicitudesPendientes` y `listarHuecosLibres`, que el cliente ya usaba. (3) CU33 cuenta como pruebas pendientes las citas `PROGRAMADA` o `CONFIRMADA` de ese tipo; la pantalla avisa y pide confirmación antes de desactivar. (4) Las pantallas de CU25, CU26, CU33, CU34 y CU35 se arrancan contra el servidor, por defecto en `http://localhost:8080`. (5) El temporizador de CU50 registra el fallo de una ejecución y sigue con las siguientes, como el de CU49.
 Alternativas: entregar con las pantallas en datos simulados y documentarlo en el manual.
